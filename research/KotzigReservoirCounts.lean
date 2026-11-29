@@ -20,7 +20,7 @@ private theorem translation {n : ℕ} (hn : 0 < n) (u v : Host n) (ne : u ≠ v)
   · exact Or.inl (by rw [h]; abel)
   · exact Or.inr (by rw [h]; abel)
 
-private theorem centred_sum {m : ℕ} {G : Type*} [AddCommGroup G] [Fintype G] [DecidableEq G]
+theorem centred_sum {m : ℕ} {G : Type*} [AddCommGroup G] [Fintype G] [DecidableEq G]
     (A : Finset G) (l : G → Fin m) (w : Fin m → Bool) (p : ℝ) (j : G) :
     (∑ a ∈ A, centred p (w (l (a+j)))) = ((A.filter (fun a => w (l (a+j)))).card:ℝ)-p*A.card := by
   have term (a : G) : centred p (w (l (a+j))) = (if w (l (a+j)) then 1 else 0)-p := by
