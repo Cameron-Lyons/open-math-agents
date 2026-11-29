@@ -92,7 +92,7 @@ private theorem prob_union (ρ : Ω → ℝ) (pos : ∀ ω, 0 ≤ ρ ω) (E F : 
   intro ω _
   by_cases a : E ω <;> by_cases b : F ω <;> simp [a,b,pos]
 
-private theorem prob_mono (ρ : Ω → ℝ) (pos : ∀ ω, 0 ≤ ρ ω) {E F : Ω → Prop}
+theorem prob_mono (ρ : Ω → ℝ) (pos : ∀ ω, 0 ≤ ρ ω) {E F : Ω → Prop}
     (sub : ∀ ω, E ω → F ω) : prob ρ E ≤ prob ρ F := by
   classical
   unfold prob
