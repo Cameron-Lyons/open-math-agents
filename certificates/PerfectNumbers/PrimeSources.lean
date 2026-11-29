@@ -47,10 +47,9 @@ theorem valuation_101 {N : ℕ} (hN : Nat.Perfect N) :
   simpa [Nat.factorization_eq_zero_of_not_dvd (by decide : ¬ 101 ∣ 2)] using
     valuation hN (by decide : Nat.Prime 101)
 
-private theorem four_term_blocks (x : ZMod 4) (hx : x = 1 ∨ x = 3) (t : ℕ) :
-    ∑ i ∈ Finset.range (4 * t), x ^ i = 0 := by
-  have block : ∑ i ∈ Finset.range 4, x ^ i = 0 := by
-    rcases hx with rfl | rfl <;> decide
+private theorem sum_blocks {x : ZMod 4} {b : ℕ}
+    (block : ∑ i ∈ Finset.range b, x ^ i = 0) (t : ℕ) :
+    ∑ i ∈ Finset.range (b * t), x ^ i = 0 := by
   induction t with
   | zero => simp
   | succ t ih =>
@@ -65,10 +64,10 @@ private theorem four_dvd_sigma {r a : ℕ} (hr : r.Prime) (ho : Odd r)
   rw [sigma_one_apply_prime_pow hr, Nat.cast_sum]
   simp only [Nat.cast_pow]
   rw [ht]
-  apply four_term_blocks
+  apply sum_blocks
   have hres : r % 4 = 1 ∨ r % 4 = 3 := by obtain ⟨s, hs⟩ := ho; omega
   rw [← ZMod.natCast_mod r 4]
-  rcases hres with h | h <;> simp [h]
+  rcases hres with h | h <;> rw [h] <;> decide
 
 private theorem dvd_twice_of_dvd_four_times {d b : ℕ} (hd : d ∣ 4 * b)
     (hfour : ¬ 4 ∣ d) : d ∣ 2 * b := by
@@ -89,6 +88,25 @@ private theorem product_of_components {N : ℕ} (hN : Nat.Perfect N) :
       simp [Finsupp.prod]
     _ = _ := (sigma_one_apply N).trans ((Nat.perfect_iff_sum_divisors_eq_two_mul hN.2).mp hN)
 
+private theorem order_dvd_exponent_succ {p r a : ℕ} (hr : r.Prime)
+    (hs : p ∣ sigma 1 (r ^ a)) : orderOf (r : ZMod p) ∣ a + 1 := by
+  apply orderOf_dvd_of_pow_eq_one
+  have hz := (ZMod.natCast_eq_zero_iff _ p).mpr hs
+  rw [sigma_one_apply_prime_pow hr, Nat.cast_sum] at hz
+  simp only [Nat.cast_pow] at hz
+  have hgeom := geom_sum_mul (r : ZMod p) (a + 1)
+  rw [hz, zero_mul] at hgeom
+  exact sub_eq_zero.mp hgeom.symm
+
+private theorem four_not_dvd_component_sum {N r : ℕ} (ho : Odd N) (hN : Nat.Perfect N)
+    (hmem : r ∈ N.primeFactors) : ¬ 4 ∣ sigma 1 (r ^ N.factorization r) := by
+  have hd := Finset.dvd_prod_of_mem (fun s => sigma 1 (s ^ N.factorization s)) hmem
+  rw [product_of_components hN] at hd
+  intro h
+  have hbad := h.trans hd
+  obtain ⟨t, ht⟩ := ho
+  omega
+
 /-- If p is 1 modulo 4, every prime component whose divisor sum supplies a factor p
 in an odd perfect number has a nonzero quadratic-residue base modulo p. -/
 theorem square_of_prime_source {N p r : ℕ} (ho : Odd N) (hN : Nat.Perfect N)
@@ -108,22 +126,10 @@ theorem square_of_prime_source {N p r : ℕ} (ho : Odd N) (hN : Nat.Perfect N)
   have hnz : (r : ZMod p) ≠ 0 := by
     intro h
     exact hrne ((Nat.prime_dvd_prime_iff_eq hp hr).mp ((ZMod.natCast_eq_zero_iff _ _).mp h)).symm
-  have horder : orderOf (r : ZMod p) ∣ N.factorization r + 1 := by
-    apply orderOf_dvd_of_pow_eq_one
-    have hz := (ZMod.natCast_eq_zero_iff _ p).mpr hsource
-    rw [sigma_one_apply_prime_pow hr, Nat.cast_sum] at hz
-    simp only [Nat.cast_pow] at hz
-    have hgeom := geom_sum_mul (r : ZMod p) (N.factorization r + 1)
-    rw [hz, zero_mul] at hgeom
-    exact sub_eq_zero.mp hgeom.symm
-  have hmod : ¬ 4 ∣ N.factorization r + 1 := by
-    intro h
-    have h4 := four_dvd_sigma hr (ho.of_dvd_nat (Nat.dvd_of_mem_primeFactors hmem)) h
-    have hprodD := Finset.dvd_prod_of_mem (fun s => sigma 1 (s ^ N.factorization s)) hmem
-    rw [product_of_components hN] at hprodD
-    have hbad := h4.trans hprodD
-    obtain ⟨t, ht⟩ := ho
-    omega
+  have horder := order_dvd_exponent_succ hr hsource
+  have hmod : ¬ 4 ∣ N.factorization r + 1 := fun h =>
+    four_not_dvd_component_sum ho hN hmem
+      (four_dvd_sigma hr (ho.of_dvd_nat (Nat.dvd_of_mem_primeFactors hmem)) h)
   have hperiod := ZMod.orderOf_dvd_card_sub_one hnz
   have heq : p - 1 = 4 * (p / 4) := by omega
   rw [heq] at hperiod
@@ -151,9 +157,45 @@ theorem square_prime_source_101 {N : ℕ} (ho : Odd N) (hN : Nat.Perfect N) (hd 
       IsSquare (r : ZMod 101) :=
   exists_square_prime_source ho hN (by decide) (by decide) hd
 
+set_option maxRecDepth 8192 in
+/-- The only possible prime sources less than 101. For primes congruent to 3
+modulo 4, the component exponent must be even, giving a sharper filter. -/
+theorem small_sources_101 {N r : ℕ} (ho : Odd N) (hN : Nat.Perfect N)
+    (hmem : r ∈ N.primeFactors) (hs : 101 ∣ sigma 1 (r ^ N.factorization r)) (hlt : r < 101) :
+    r ∈ ([5, 13, 17, 19, 31, 37, 71, 79, 97] : List ℕ) := by
+  let : Fact (Nat.Prime 101) := ⟨by decide⟩
+  have hp : Nat.Prime 101 := Fact.out
+  have hr := Nat.prime_of_mem_primeFactors hmem
+  have hodd := ho.of_dvd_nat (Nat.dvd_of_mem_primeFactors hmem)
+  obtain ⟨hne, hsq⟩ := square_of_prime_source ho hN hp (by decide) hmem hs
+  have hnz : (r : ZMod 101) ≠ 0 := by
+    intro h
+    exact hne ((Nat.prime_dvd_prime_iff_eq hp hr).mp ((ZMod.natCast_eq_zero_iff _ _).mp h)).symm
+  have h50 : (r : ZMod 101)^50 = 1 := (ZMod.euler_criterion 101 hnz).mp hsq
+  have h25 : r % 4 = 3 → (r : ZMod 101)^25 = 1 := by
+    intro hmod
+    have hlen : ¬ 2 ∣ N.factorization r + 1 := by
+      rintro ⟨t, ht⟩
+      apply four_not_dvd_component_sum ho hN hmem
+      apply (ZMod.natCast_eq_zero_iff _ 4).mp
+      rw [sigma_one_apply_prime_pow hr, Nat.cast_sum]
+      simp only [Nat.cast_pow]
+      rw [ht, ← ZMod.natCast_mod r 4, hmod]
+      exact sum_blocks (by decide) t
+    have hd := order_dvd_exponent_succ hr hs
+    have hcop := (Nat.prime_two.coprime_iff_not_dvd.mpr (fun h => hlen (h.trans hd))).symm
+    exact orderOf_dvd_iff_pow_eq_one.mp
+      (hcop.dvd_of_dvd_mul_left (show orderOf (r : ZMod 101) ∣ 2 * 25 from
+        orderOf_dvd_of_pow_eq_one h50))
+  have finite_check : ∀ s ∈ Finset.range 101, s.Prime → s % 2 = 1 →
+      (s : ZMod 101)^50 = 1 → (s % 4 = 3 → (s : ZMod 101)^25 = 1) →
+      s ∈ ([5, 13, 17, 19, 31, 37, 71, 79, 97] : List ℕ) := by decide +kernel
+  exact finite_check _ (Finset.mem_range.mpr hlt) hr (Nat.odd_iff.mp hodd) h50 h25
+
 end PerfectCofactor
 #print axioms PerfectCofactor.valuation
 #print axioms PerfectCofactor.valuation_101
 #print axioms PerfectCofactor.square_of_prime_source
 #print axioms PerfectCofactor.exists_square_prime_source
 #print axioms PerfectCofactor.square_prime_source_101
+#print axioms PerfectCofactor.small_sources_101
