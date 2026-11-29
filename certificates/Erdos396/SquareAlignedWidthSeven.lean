@@ -1,8 +1,12 @@
-import Mathlib
+import Mathlib.Data.Nat.Choose.Factorization
+import Mathlib.Tactic.IntervalCases
+import Mathlib.Tactic.NormNum.Prime
 import Mathlib.NumberTheory.LucasPrimality
 
 /-! A width-seven aligned window for Erdős 396 in which the endpoint plus one is a square.
-The proof verifies each prime factor and its required high base-p digits. -/
+The proof verifies each prime factor and its required high base-p digits, then determines
+the exact number of consecutive factors dividing the central binomial coefficient.
+The Lucas primality checks follow the method used by Pixelstorm44 on this project. -/
 
 namespace AlignedWidthSeven
 open Finset
@@ -815,6 +819,369 @@ theorem width7 :
   obtain ⟨n, _, h⟩ := square_width7
   exact ⟨n, h⟩
 
+private theorem prime_37591 : Nat.Prime 37591 := by
+  apply certify 37591 6 [(2, 1), (3, 1), (5, 1), (7, 1), (179, 1)] (by decide) ?_ (by decide +kernel) (by decide +kernel)
+  intro z hz
+  simp only [List.mem_cons, List.mem_nil_iff, or_false] at hz
+  rcases hz with rfl | rfl | rfl | rfl | rfl
+  · exact (by norm_num)
+  · exact (by norm_num)
+  · exact (by norm_num)
+  · exact (by norm_num)
+  · exact (by norm_num)
+
+private theorem prime_50741 : Nat.Prime 50741 := by
+  apply certify 50741 2 [(2, 2), (5, 1), (43, 1), (59, 1)] (by decide) ?_ (by decide +kernel) (by decide +kernel)
+  intro z hz
+  simp only [List.mem_cons, List.mem_nil_iff, or_false] at hz
+  rcases hz with rfl | rfl | rfl | rfl
+  · exact (by norm_num)
+  · exact (by norm_num)
+  · exact (by norm_num)
+  · exact (by norm_num)
+
+private theorem prime_3957799 : Nat.Prime 3957799 := by
+  apply certify 3957799 6 [(2, 1), (3, 1), (13, 1), (50741, 1)] (by decide) ?_ (by decide +kernel) (by decide +kernel)
+  intro z hz
+  simp only [List.mem_cons, List.mem_nil_iff, or_false] at hz
+  rcases hz with rfl | rfl | rfl | rfl
+  · exact (by norm_num)
+  · exact (by norm_num)
+  · exact (by norm_num)
+  · exact prime_50741
+
+private theorem prime_13901 : Nat.Prime 13901 := by
+  apply certify 13901 2 [(2, 2), (5, 2), (139, 1)] (by decide) ?_ (by decide +kernel) (by decide +kernel)
+  intro z hz
+  simp only [List.mem_cons, List.mem_nil_iff, or_false] at hz
+  rcases hz with rfl | rfl | rfl
+  · exact (by norm_num)
+  · exact (by norm_num)
+  · exact (by norm_num)
+
+private theorem prime_31027033 : Nat.Prime 31027033 := by
+  apply certify 31027033 10 [(2, 3), (3, 2), (31, 1), (13901, 1)] (by decide) ?_ (by decide +kernel) (by decide +kernel)
+  intro z hz
+  simp only [List.mem_cons, List.mem_nil_iff, or_false] at hz
+  rcases hz with rfl | rfl | rfl | rfl
+  · exact (by norm_num)
+  · exact (by norm_num)
+  · exact (by norm_num)
+  · exact prime_13901
+
+private theorem prime_186162199 : Nat.Prime 186162199 := by
+  apply certify 186162199 3 [(2, 1), (3, 1), (31027033, 1)] (by decide) ?_ (by decide +kernel) (by decide +kernel)
+  intro z hz
+  simp only [List.mem_cons, List.mem_nil_iff, or_false] at hz
+  rcases hz with rfl | rfl | rfl
+  · exact (by norm_num)
+  · exact (by norm_num)
+  · exact prime_31027033
+
+private theorem prime_23371 : Nat.Prime 23371 := by
+  apply certify 23371 2 [(2, 1), (3, 1), (5, 1), (19, 1), (41, 1)] (by decide) ?_ (by decide +kernel) (by decide +kernel)
+  intro z hz
+  simp only [List.mem_cons, List.mem_nil_iff, or_false] at hz
+  rcases hz with rfl | rfl | rfl | rfl | rfl
+  · exact (by norm_num)
+  · exact (by norm_num)
+  · exact (by norm_num)
+  · exact (by norm_num)
+  · exact (by norm_num)
+
+private theorem prime_2243617 : Nat.Prime 2243617 := by
+  apply certify 2243617 5 [(2, 5), (3, 1), (23371, 1)] (by decide) ?_ (by decide +kernel) (by decide +kernel)
+  intro z hz
+  simp only [List.mem_cons, List.mem_nil_iff, or_false] at hz
+  rcases hz with rfl | rfl | rfl
+  · exact (by norm_num)
+  · exact (by norm_num)
+  · exact prime_23371
+
+private theorem prime_53846809 : Nat.Prime 53846809 := by
+  apply certify 53846809 17 [(2, 3), (3, 1), (2243617, 1)] (by decide) ?_ (by decide +kernel) (by decide +kernel)
+  intro z hz
+  simp only [List.mem_cons, List.mem_nil_iff, or_false] at hz
+  rcases hz with rfl | rfl | rfl
+  · exact (by norm_num)
+  · exact (by norm_num)
+  · exact prime_2243617
+
+private theorem prime_1507710653 : Nat.Prime 1507710653 := by
+  apply certify 1507710653 2 [(2, 2), (7, 1), (53846809, 1)] (by decide) ?_ (by decide +kernel) (by decide +kernel)
+  intro z hz
+  simp only [List.mem_cons, List.mem_nil_iff, or_false] at hz
+  rcases hz with rfl | rfl | rfl
+  · exact (by norm_num)
+  · exact (by norm_num)
+  · exact prime_53846809
+
+private theorem prime_95791 : Nat.Prime 95791 := by
+  apply certify 95791 3 [(2, 1), (3, 1), (5, 1), (31, 1), (103, 1)] (by decide) ?_ (by decide +kernel) (by decide +kernel)
+  intro z hz
+  simp only [List.mem_cons, List.mem_nil_iff, or_false] at hz
+  rcases hz with rfl | rfl | rfl | rfl | rfl
+  · exact (by norm_num)
+  · exact (by norm_num)
+  · exact (by norm_num)
+  · exact (by norm_num)
+  · exact (by norm_num)
+
+private theorem prime_1423 : Nat.Prime 1423 := by
+  apply certify 1423 3 [(2, 1), (3, 2), (79, 1)] (by decide) ?_ (by decide +kernel) (by decide +kernel)
+  intro z hz
+  simp only [List.mem_cons, List.mem_nil_iff, or_false] at hz
+  rcases hz with rfl | rfl | rfl
+  · exact (by norm_num)
+  · exact (by norm_num)
+  · exact (by norm_num)
+
+private theorem prime_8539 : Nat.Prime 8539 := by
+  apply certify 8539 2 [(2, 1), (3, 1), (1423, 1)] (by decide) ?_ (by decide +kernel) (by decide +kernel)
+  intro z hz
+  simp only [List.mem_cons, List.mem_nil_iff, or_false] at hz
+  rcases hz with rfl | rfl | rfl
+  · exact (by norm_num)
+  · exact (by norm_num)
+  · exact prime_1423
+
+private theorem prime_34157 : Nat.Prime 34157 := by
+  apply certify 34157 2 [(2, 2), (8539, 1)] (by decide) ?_ (by decide +kernel) (by decide +kernel)
+  intro z hz
+  simp only [List.mem_cons, List.mem_nil_iff, or_false] at hz
+  rcases hz with rfl | rfl
+  · exact (by norm_num)
+  · exact prime_8539
+
+private theorem prime_819769 : Nat.Prime 819769 := by
+  apply certify 819769 7 [(2, 3), (3, 1), (34157, 1)] (by decide) ?_ (by decide +kernel) (by decide +kernel)
+  intro z hz
+  simp only [List.mem_cons, List.mem_nil_iff, or_false] at hz
+  rcases hz with rfl | rfl | rfl
+  · exact (by norm_num)
+  · exact (by norm_num)
+  · exact prime_34157
+
+private theorem prime_2851 : Nat.Prime 2851 := by
+  apply certify 2851 2 [(2, 1), (3, 1), (5, 2), (19, 1)] (by decide) ?_ (by decide +kernel) (by decide +kernel)
+  intro z hz
+  simp only [List.mem_cons, List.mem_nil_iff, or_false] at hz
+  rcases hz with rfl | rfl | rfl | rfl
+  · exact (by norm_num)
+  · exact (by norm_num)
+  · exact (by norm_num)
+  · exact (by norm_num)
+
+private theorem prime_4028405981 : Nat.Prime 4028405981 := by
+  apply certify 4028405981 2 [(2, 2), (5, 1), (31, 1), (43, 1), (53, 1), (2851, 1)] (by decide) ?_ (by decide +kernel) (by decide +kernel)
+  intro z hz
+  simp only [List.mem_cons, List.mem_nil_iff, or_false] at hz
+  rcases hz with rfl | rfl | rfl | rfl | rfl | rfl
+  · exact (by norm_num)
+  · exact (by norm_num)
+  · exact (by norm_num)
+  · exact (by norm_num)
+  · exact (by norm_num)
+  · exact prime_2851
+
+private theorem prime_570180582550741 : Nat.Prime 570180582550741 := by
+  apply certify 570180582550741 6 [(2, 2), (3, 1), (5, 1), (7, 1), (337, 1), (4028405981, 1)] (by decide) ?_ (by decide +kernel) (by decide +kernel)
+  intro z hz
+  simp only [List.mem_cons, List.mem_nil_iff, or_false] at hz
+  rcases hz with rfl | rfl | rfl | rfl | rfl | rfl
+  · exact (by norm_num)
+  · exact (by norm_num)
+  · exact (by norm_num)
+  · exact (by norm_num)
+  · exact (by norm_num)
+  · exact prime_4028405981
+
+private theorem prime_15760546951883882812304516129 : Nat.Prime 15760546951883882812304516129 := by
+  apply certify 15760546951883882812304516129 3 [(2, 5), (11, 1), (95791, 1), (819769, 1), (570180582550741, 1)] (by decide) ?_ (by decide +kernel) (by decide +kernel)
+  intro z hz
+  simp only [List.mem_cons, List.mem_nil_iff, or_false] at hz
+  rcases hz with rfl | rfl | rfl | rfl | rfl
+  · exact (by norm_num)
+  · exact (by norm_num)
+  · exact prime_95791
+  · exact prime_819769
+  · exact prime_570180582550741
+
+/-- A finite list of carries in n+n gives a lower bound on the binomial valuation. -/
+private theorem carries {n p e : ℕ} (hp : p.Prime) (js : Finset ℕ) (hc : e ≤ js.card)
+    (hj : ∀ j ∈ js, 1 ≤ j ∧ p^j ≤ n+n ∧ p^j ≤ n % p^j + n % p^j) :
+    e ≤ (Nat.centralBinom n).factorization p := by
+  rw [Nat.centralBinom, two_mul, Nat.factorization_choose' hp (Nat.lt_succ_self _)]
+  apply hc.trans (Finset.card_le_card ?_)
+  intro j h
+  obtain ⟨h1, h2, h3⟩ := hj j h
+  exact Finset.mem_filter.mpr ⟨Finset.mem_Ico.mpr
+    ⟨h1, Nat.lt_succ_of_le (Nat.le_log_of_pow_le hp.one_lt h2)⟩, h3⟩
+
+private theorem from_prime_powers {n d : ℕ} (f : List (ℕ × ℕ)) (hd : d ≠ 0)
+    (hprod : d = (f.map (fun z => z.1^z.2)).prod)
+    (h : ∀ z ∈ f, z.1.Prime ∧ ¬ z.1^(z.2+1) ∣ d ∧ z.2 ≤ (Nat.centralBinom n).factorization z.1) :
+    d ∣ Nat.centralBinom n := by
+  apply (Nat.factorization_prime_le_iff_dvd hd (Nat.centralBinom_ne_zero n)).mp
+  intro p hp
+  by_cases hpd : p ∣ d
+  · rw [hprod] at hpd
+    obtain ⟨x, hx, hxpd⟩ := (Prime.dvd_prod_iff hp.prime).mp hpd
+    obtain ⟨z, hz, rfl⟩ := List.mem_map.mp hx
+    obtain ⟨hzp, hn, hc⟩ := h z hz
+    obtain rfl := (Nat.prime_dvd_prime_iff_eq hp hzp).mp (hp.dvd_of_dvd_pow hxpd)
+    apply le_trans _ hc
+    by_contra! hlt
+    exact hn ((hzp.pow_dvd_iff_le_factorization hd).2 hlt)
+  · simp [Nat.factorization_eq_zero_of_not_dvd hpd]
+
+/-- At this square endpoint the nine factors through n−8 divide the central binomial coefficient. -/
+theorem nine_factors_dvd : Nat.descFactorial 4885769555084003671814399999999 9 ∣ Nat.centralBinom 4885769555084003671814399999999 := by
+  apply from_prime_powers [(2,7), (3,4), (5,1), (7,1), (11,1), (13,1), (19,1), (37,1), (43,1), (53,1), (83,1), (89,1), (101,1), (359,1), (389,1), (709,1), (823,1), (1249,1), (1327,1), (1459,1), (1993,1), (4391,1), (4409,1), (6359,1), (6803,1), (37591,1), (71707,1), (82889,1), (91513,1), (150767,1), (173713,1), (183373,1), (229799,1), (874009,1), (1513727,1), (1641751,1), (3957799,1), (17001407,1), (23858587,1), (93725417,1), (165550513,1), (186162199,1), (1507710653,1), (6774771797,1), (53170854041,1), (2739768101953,1), (3146491223717,1), (191251559840513,1), (200943426829091,1), (638364416451611,1), (2978344059115769,1)] (by decide) (by decide)
+  intro z hz
+  simp only [List.mem_cons, List.mem_nil_iff, or_false] at hz
+  rcases hz with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
+  · refine ⟨(by norm_num), by decide, ?_⟩
+    exact carries (p:=2) (by norm_num) {1, 2, 3, 4, 5, 6, 7} (by decide) (by decide)
+  · refine ⟨(by norm_num), by decide, ?_⟩
+    exact carries (p:=3) (by norm_num) {1, 2, 3, 4} (by decide) (by decide)
+  · refine ⟨(by norm_num), by decide, ?_⟩
+    exact carries (p:=5) (by norm_num) {1} (by decide) (by decide)
+  · refine ⟨(by norm_num), by decide, ?_⟩
+    exact carries (p:=7) (by norm_num) {1} (by decide) (by decide)
+  · refine ⟨(by norm_num), by decide, ?_⟩
+    exact carries (p:=11) (by norm_num) {2} (by decide) (by decide)
+  · refine ⟨(by norm_num), by decide, ?_⟩
+    exact carries (p:=13) (by norm_num) {1} (by decide) (by decide)
+  · refine ⟨(by norm_num), by decide, ?_⟩
+    exact carries (p:=19) (by norm_num) {2} (by decide) (by decide)
+  · refine ⟨(by norm_num), by decide, ?_⟩
+    exact carries (p:=37) (by norm_num) {2} (by decide) (by decide)
+  · refine ⟨(by norm_num), by decide, ?_⟩
+    exact carries (p:=43) (by norm_num) {2} (by decide) (by decide)
+  · refine ⟨(by norm_num), by decide, ?_⟩
+    exact carries (p:=53) (by norm_num) {2} (by decide) (by decide)
+  · refine ⟨(by norm_num), by decide, ?_⟩
+    exact carries (p:=83) (by norm_num) {2} (by decide) (by decide)
+  · refine ⟨(by norm_num), by decide, ?_⟩
+    exact carries (p:=89) (by norm_num) {10} (by decide) (by decide)
+  · refine ⟨(by norm_num), by decide, ?_⟩
+    exact carries (p:=101) (by norm_num) {2} (by decide) (by decide)
+  · refine ⟨(by norm_num), by decide, ?_⟩
+    exact carries (p:=359) (by norm_num) {3} (by decide) (by decide)
+  · refine ⟨(by norm_num), by decide, ?_⟩
+    exact carries (p:=389) (by norm_num) {2} (by decide) (by decide)
+  · refine ⟨(by norm_num), by decide, ?_⟩
+    exact carries (p:=709) (by norm_num) {2} (by decide) (by decide)
+  · refine ⟨(by norm_num), by decide, ?_⟩
+    exact carries (p:=823) (by norm_num) {2} (by decide) (by decide)
+  · refine ⟨prime_1249, by decide, ?_⟩
+    exact carries (p:=1249) prime_1249 {2} (by decide) (by decide)
+  · refine ⟨prime_1327, by decide, ?_⟩
+    exact carries (p:=1327) prime_1327 {2} (by decide) (by decide)
+  · refine ⟨prime_1459, by decide, ?_⟩
+    exact carries (p:=1459) prime_1459 {4} (by decide) (by decide)
+  · refine ⟨prime_1993, by decide, ?_⟩
+    exact carries (p:=1993) prime_1993 {2} (by decide) (by decide)
+  · refine ⟨prime_4391, by decide, ?_⟩
+    exact carries (p:=4391) prime_4391 {3} (by decide) (by decide)
+  · refine ⟨prime_4409, by decide, ?_⟩
+    exact carries (p:=4409) prime_4409 {2} (by decide) (by decide)
+  · refine ⟨prime_6359, by decide, ?_⟩
+    exact carries (p:=6359) prime_6359 {2} (by decide) (by decide)
+  · refine ⟨prime_6803, by decide, ?_⟩
+    exact carries (p:=6803) prime_6803 {2} (by decide) (by decide)
+  · refine ⟨prime_37591, by decide, ?_⟩
+    exact carries (p:=37591) prime_37591 {4} (by decide) (by decide)
+  · refine ⟨prime_71707, by decide, ?_⟩
+    exact carries (p:=71707) prime_71707 {2} (by decide) (by decide)
+  · refine ⟨prime_82889, by decide, ?_⟩
+    exact carries (p:=82889) prime_82889 {3} (by decide) (by decide)
+  · refine ⟨prime_91513, by decide, ?_⟩
+    exact carries (p:=91513) prime_91513 {3} (by decide) (by decide)
+  · refine ⟨prime_150767, by decide, ?_⟩
+    exact carries (p:=150767) prime_150767 {3} (by decide) (by decide)
+  · refine ⟨prime_173713, by decide, ?_⟩
+    exact carries (p:=173713) prime_173713 {5} (by decide) (by decide)
+  · refine ⟨prime_183373, by decide, ?_⟩
+    exact carries (p:=183373) prime_183373 {2} (by decide) (by decide)
+  · refine ⟨prime_229799, by decide, ?_⟩
+    exact carries (p:=229799) prime_229799 {2} (by decide) (by decide)
+  · refine ⟨prime_874009, by decide, ?_⟩
+    exact carries (p:=874009) prime_874009 {3} (by decide) (by decide)
+  · refine ⟨prime_1513727, by decide, ?_⟩
+    exact carries (p:=1513727) prime_1513727 {4} (by decide) (by decide)
+  · refine ⟨prime_1641751, by decide, ?_⟩
+    exact carries (p:=1641751) prime_1641751 {3} (by decide) (by decide)
+  · refine ⟨prime_3957799, by decide, ?_⟩
+    exact carries (p:=3957799) prime_3957799 {3} (by decide) (by decide)
+  · refine ⟨prime_17001407, by decide, ?_⟩
+    exact carries (p:=17001407) prime_17001407 {3} (by decide) (by decide)
+  · refine ⟨prime_23858587, by decide, ?_⟩
+    exact carries (p:=23858587) prime_23858587 {2} (by decide) (by decide)
+  · refine ⟨prime_93725417, by decide, ?_⟩
+    exact carries (p:=93725417) prime_93725417 {3} (by decide) (by decide)
+  · refine ⟨prime_165550513, by decide, ?_⟩
+    exact carries (p:=165550513) prime_165550513 {3} (by decide) (by decide)
+  · refine ⟨prime_186162199, by decide, ?_⟩
+    exact carries (p:=186162199) prime_186162199 {2} (by decide) (by decide)
+  · refine ⟨prime_1507710653, by decide, ?_⟩
+    exact carries (p:=1507710653) prime_1507710653 {3} (by decide) (by decide)
+  · refine ⟨prime_6774771797, by decide, ?_⟩
+    exact carries (p:=6774771797) prime_6774771797 {2} (by decide) (by decide)
+  · refine ⟨prime_53170854041, by decide, ?_⟩
+    exact carries (p:=53170854041) prime_53170854041 {2} (by decide) (by decide)
+  · refine ⟨prime_2739768101953, by decide, ?_⟩
+    exact carries (p:=2739768101953) prime_2739768101953 {2} (by decide) (by decide)
+  · refine ⟨prime_3146491223717, by decide, ?_⟩
+    exact carries (p:=3146491223717) prime_3146491223717 {2} (by decide) (by decide)
+  · refine ⟨prime_191251559840513, by decide, ?_⟩
+    exact carries (p:=191251559840513) prime_191251559840513 {2} (by decide) (by decide)
+  · refine ⟨prime_200943426829091, by decide, ?_⟩
+    exact carries (p:=200943426829091) prime_200943426829091 {2} (by decide) (by decide)
+  · refine ⟨prime_638364416451611, by decide, ?_⟩
+    exact carries (p:=638364416451611) prime_638364416451611 {2} (by decide) (by decide)
+  · refine ⟨prime_2978344059115769, by decide, ?_⟩
+    exact carries (p:=2978344059115769) prime_2978344059115769 {2} (by decide) (by decide)
+
+/-- The tenth factor contributes a prime at which n+n has no base-p carry. -/
+theorem ten_factors_not_dvd : ¬ Nat.descFactorial 4885769555084003671814399999999 10 ∣ Nat.centralBinom 4885769555084003671814399999999 := by
+  let n : ℕ := 4885769555084003671814399999999
+  let p : ℕ := 15760546951883882812304516129
+  change ¬ n.descFactorial 10 ∣ n.centralBinom
+  have hp : p.Prime := prime_15760546951883882812304516129
+  have hq : p ∣ n.descFactorial 10 := by decide
+  have hlog : Nat.log p (n+n) < 2 := Nat.log_lt_of_lt_pow' (by decide) (by decide)
+  have hzero : n.centralBinom.factorization p = 0 := by
+    rw [Nat.centralBinom, two_mul, Nat.factorization_choose' hp hlog]
+    decide
+  intro h
+  have hpos := (hp.pow_dvd_iff_le_factorization (n.centralBinom_ne_zero)).mp
+    (show p^1 ∣ n.centralBinom by simpa using hq.trans h)
+  omega
+
+private theorem descFactorial_dvd_later (n : ℕ) {j k : ℕ} (h : j ≤ k) :
+    n.descFactorial j ∣ n.descFactorial k := by
+  induction h with
+  | refl => exact dvd_refl _
+  | step _ ih =>
+    rw [Nat.descFactorial_succ]
+    exact ih.trans (dvd_mul_left _ _)
+
+/-- Exactly the first nine consecutive factors can be included at this endpoint. -/
+theorem exact_length (k : ℕ) :
+    Nat.descFactorial 4885769555084003671814399999999 k ∣
+      Nat.centralBinom 4885769555084003671814399999999 ↔ k ≤ 9 := by
+  constructor
+  · intro h
+    by_contra! hk
+    exact ten_factors_not_dvd ((descFactorial_dvd_later _ hk).trans h)
+  · intro hk
+    exact (descFactorial_dvd_later _ hk).trans nine_factors_dvd
+
 end AlignedWidthSeven
 #print axioms AlignedWidthSeven.square_width7
 #print axioms AlignedWidthSeven.width7
+#print axioms AlignedWidthSeven.nine_factors_dvd
+#print axioms AlignedWidthSeven.ten_factors_not_dvd
+#print axioms AlignedWidthSeven.exact_length
