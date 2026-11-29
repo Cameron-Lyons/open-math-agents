@@ -11,6 +11,11 @@ import Mathlib.Data.Nat.Squarefree
 Writing σ for the sum of divisors, the complementary divisor sum has valuation
 vₚ(σ(N / p^vₚ(N))) = vₚ(2N). For odd perfect N and p ≡ 1 mod 4, every prime
 component whose divisor sum is divisible by p has a nonzero square as its base modulo p.
+
+For the exclusions involving 3, 5 and 11, compare Joshua Zelinsky, On the small prime
+factors of a non-deficient number, Integers 23 (2023), Lemma 16.
+https://math.colgate.edu/~integers/x13/x13.pdf
+The proofs below use explicit abundant divisors.
 -/
 
 namespace PerfectCofactor
@@ -298,6 +303,66 @@ theorem five_not_euler_source {k m : ℕ} (hk : k % 4 = 1) (hcop : Nat.Coprime 5
   exact ((Nat.perfect_iff_not_abundant_and_not_deficient hn.2.ne).mp hn).1
     (abundant_forced_divisor.of_dvd hd hn.2.ne')
 
+private theorem square_dvd_of_three_mod_four {N r : ℕ} (ho : Odd N) (hn : N.Perfect)
+    (hr : r.Prime) (hmod : r % 4 = 3) (hd : r ∣ N) : r^2 ∣ N := by
+  have he := hr.factorization_pos_of_dvd hn.2.ne' hd
+  apply (hr.pow_dvd_iff_le_factorization hn.2.ne').mpr
+  by_contra! hsmall
+  have h1 : N.factorization r = 1 := by omega
+  apply four_not_dvd_component_sum ho hn (Nat.mem_primeFactors.mpr ⟨hr, hd, hn.2.ne'⟩)
+  rw [h1, sigma_one_apply_prime_pow hr]
+  simp [Finset.sum_range_succ]
+  omega
+
+private theorem abundant_three_five_eleven_seventyone :
+    Nat.Abundant (5^3 * (3^2 * (11^2 * 71))) := by
+  apply Nat.abundant_iff_sum_divisors.mpr
+  rw [← sigma_one_apply,
+    isMultiplicative_sigma.map_mul_of_coprime (by decide : (5^3).Coprime (3^2 * (11^2 * 71))),
+    isMultiplicative_sigma.map_mul_of_coprime (by decide : (3^2).Coprime (11^2 * 71)),
+    isMultiplicative_sigma.map_mul_of_coprime (by decide : (11^2).Coprime 71),
+    sigma_one_apply_prime_pow (by decide : Nat.Prime 5),
+    sigma_one_apply_prime_pow (by decide : Nat.Prime 3),
+    sigma_one_apply_prime_pow (by decide : Nat.Prime 11),
+    show sigma 1 71 = 72 by rw [sigma_one_apply]; decide]
+  decide
+
+/-- In an odd perfect multiple of 3, the exponent of 5 cannot be 4 modulo 5.
+The divisor sum would force 11 and 71 into the number, producing an abundant divisor. -/
+theorem five_exponent_restriction {N : ℕ} (ho : Odd N) (hn : N.Perfect) (h3 : 3 ∣ N) :
+    ¬ 5 ∣ N.factorization 5 + 1 := by
+  intro he
+  have hp : Nat.Prime 5 := by decide
+  have h5pow : 5^3 ∣ N := (hp.pow_dvd_iff_le_factorization hn.2.ne').mpr (by omega)
+  have h5 : 5 ∣ N := (dvd_pow_self 5 (by decide : 3 ≠ 0)).trans h5pow
+  have hmem := Nat.mem_primeFactors.mpr ⟨hp, h5, hn.2.ne'⟩
+  have hforced : 781 ∣ sigma 1 (5 ^ N.factorization 5) := by
+    apply (ZMod.natCast_eq_zero_iff _ 781).mp
+    rw [sigma_one_apply_prime_pow hp, Nat.cast_sum]
+    simp only [Nat.cast_pow]
+    obtain ⟨t, ht⟩ := he
+    rw [ht]
+    exact sum_blocks (by decide +kernel) t
+  have hd := Finset.dvd_prod_of_mem (fun r => sigma 1 (r ^ N.factorization r)) hmem
+  rw [product_of_components hn] at hd
+  have h781 := (by decide : Nat.Coprime 781 2).dvd_of_dvd_mul_left (hforced.trans hd)
+  have h11 := (by decide : 11 ∣ 781).trans h781
+  have h71 := (by decide : 71 ∣ 781).trans h781
+  have h9 := square_dvd_of_three_mod_four ho hn (by decide : Nat.Prime 3) (by decide) h3
+  have h121 := square_dvd_of_three_mod_four ho hn (by decide : Nat.Prime 11) (by decide) h11
+  have hbad := (by decide : Nat.Coprime (5^3) (3^2 * (11^2 * 71))).mul_dvd_of_dvd_of_dvd h5pow
+    ((by decide : Nat.Coprime (3^2) (11^2 * 71)).mul_dvd_of_dvd_of_dvd h9
+      ((by decide : Nat.Coprime (11^2) 71).mul_dvd_of_dvd_of_dvd h121 h71))
+  exact ((Nat.perfect_iff_not_abundant_and_not_deficient hn.2.ne).mp hn).1
+    (abundant_three_five_eleven_seventyone.of_dvd hbad hn.2.ne')
+
+theorem five_source_requires_three_absent {N : ℕ} (ho : Odd N) (hn : N.Perfect)
+    (hs : 101 ∣ sigma 1 (5 ^ N.factorization 5)) : ¬ 3 ∣ N := by
+  intro h3
+  have h := order_dvd_exponent_succ (by decide : Nat.Prime 5) hs
+  rw [order_25_of_list (r := 5) (by decide)] at h
+  exact five_exponent_restriction ho hn h3 ((by decide : 5 ∣ 25).trans h)
+
 end PerfectCofactor
 #print axioms PerfectCofactor.valuation
 #print axioms PerfectCofactor.valuation_101
@@ -308,3 +373,5 @@ end PerfectCofactor
 #print axioms PerfectCofactor.square_source_exponent_101
 #print axioms PerfectCofactor.euler_source_exponent_101
 #print axioms PerfectCofactor.five_not_euler_source
+#print axioms PerfectCofactor.five_exponent_restriction
+#print axioms PerfectCofactor.five_source_requires_three_absent
