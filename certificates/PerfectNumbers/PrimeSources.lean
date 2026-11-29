@@ -192,6 +192,60 @@ theorem small_sources_101 {N r : ℕ} (ho : Odd N) (hN : Nat.Perfect N)
       s ∈ ([5, 13, 17, 19, 31, 37, 71, 79, 97] : List ℕ) := by decide +kernel
   exact finite_check _ (Finset.mem_range.mpr hlt) hr (Nat.odd_iff.mp hodd) h50 h25
 
+
+private theorem order_eq_from_divisors {x : ZMod 101} {d : ℕ} (hd : 0 < d)
+    (hx : x ^ d = 1)
+    (hmin : ∀ j ∈ Finset.range d, j ∣ d → 0 < j → x ^ j ≠ 1) : orderOf x = d := by
+  have hdiv := orderOf_dvd_of_pow_eq_one hx
+  have hle := Nat.le_of_dvd hd hdiv
+  have hpos : 0 < orderOf x := Nat.pos_of_dvd_of_pos hdiv hd
+  by_contra hne
+  have hlt : orderOf x < d := by omega
+  exact hmin _ (Finset.mem_range.mpr hlt) hdiv hpos (pow_orderOf_eq_one x)
+
+/-- The seven possible sources below 101 in a square component all have order 25. -/
+private theorem order_25_of_list {r : ℕ}
+    (hr : r ∈ ([5, 19, 31, 37, 71, 79, 97] : List ℕ)) :
+    orderOf (r : ZMod 101) = 25 := by
+  simp only [List.mem_cons, List.mem_nil_iff, or_false] at hr
+  rcases hr with rfl | rfl | rfl | rfl | rfl | rfl | rfl <;>
+    exact order_eq_from_divisors (by decide) (by decide +kernel) (by decide +kernel)
+
+/-- For any of the seven small square-part sources the exponent is 24 modulo 50. -/
+theorem square_source_exponent_101 {r a : ℕ} (hr : r.Prime)
+    (hsmall : r ∈ ([5, 19, 31, 37, 71, 79, 97] : List ℕ))
+    (heven : a % 2 = 0) (hs : 101 ∣ sigma 1 (r ^ a)) : a % 50 = 24 := by
+  have h := order_dvd_exponent_succ hr hs
+  rw [order_25_of_list hsmall] at h
+  omega
+
+/-- The Euler component requires exponent 9 modulo 20 at 17, and 49 modulo 100
+for each of the four other possible sources below 101. -/
+theorem euler_source_exponent_101 {r a : ℕ} (hr : r.Prime)
+    (hsmall : r ∈ ([5, 13, 17, 37, 97] : List ℕ))
+    (heuler : a % 4 = 1) (hs : 101 ∣ sigma 1 (r ^ a)) :
+    (r = 17 ∧ a % 20 = 9) ∨ (r ≠ 17 ∧ a % 100 = 49) := by
+  have h := order_dvd_exponent_succ hr hs
+  by_cases h17 : r = 17
+  · subst r
+    have horder : orderOf ((17 : ℕ) : ZMod 101) = 10 :=
+      order_eq_from_divisors (by decide) (by decide +kernel) (by decide +kernel)
+    rw [horder] at h
+    exact Or.inl ⟨rfl, by omega⟩
+  · refine Or.inr ⟨h17, ?_⟩
+    by_cases h13 : r = 13
+    · subst r
+      have horder : orderOf ((13 : ℕ) : ZMod 101) = 50 :=
+        order_eq_from_divisors (by decide) (by decide +kernel) (by decide +kernel)
+      rw [horder] at h
+      omega
+    · have h25 : orderOf (r : ZMod 101) = 25 := by
+        apply order_25_of_list
+        simp only [List.mem_cons, List.mem_nil_iff, or_false] at hsmall ⊢
+        tauto
+      rw [h25] at h
+      omega
+
 end PerfectCofactor
 #print axioms PerfectCofactor.valuation
 #print axioms PerfectCofactor.valuation_101
@@ -199,3 +253,5 @@ end PerfectCofactor
 #print axioms PerfectCofactor.exists_square_prime_source
 #print axioms PerfectCofactor.square_prime_source_101
 #print axioms PerfectCofactor.small_sources_101
+#print axioms PerfectCofactor.square_source_exponent_101
+#print axioms PerfectCofactor.euler_source_exponent_101
