@@ -2,6 +2,8 @@ import Mathlib.NumberTheory.ArithmeticFunction.Misc
 import Mathlib.Data.Nat.Factorization.Basic
 import Mathlib.Algebra.Ring.GeomSum
 import Mathlib.NumberTheory.LegendreSymbol.Basic
+import Mathlib.NumberTheory.FactorisationProperties
+import Mathlib.Data.Nat.Squarefree
 
 /-!
 # Divisor sums of prime-power components of a perfect number
@@ -47,7 +49,7 @@ theorem valuation_101 {N : ℕ} (hN : Nat.Perfect N) :
   simpa [Nat.factorization_eq_zero_of_not_dvd (by decide : ¬ 101 ∣ 2)] using
     valuation hN (by decide : Nat.Prime 101)
 
-private theorem sum_blocks {x : ZMod 4} {b : ℕ}
+private theorem sum_blocks {n : ℕ} {x : ZMod n} {b : ℕ}
     (block : ∑ i ∈ Finset.range b, x ^ i = 0) (t : ℕ) :
     ∑ i ∈ Finset.range (b * t), x ^ i = 0 := by
   induction t with
@@ -246,6 +248,56 @@ theorem euler_source_exponent_101 {r a : ℕ} (hr : r.Prime)
       rw [h25] at h
       omega
 
+private theorem abundant_forced_divisor : Nat.Abundant (5 ^ 3 * 3333 ^ 2) := by
+  apply Nat.abundant_iff_sum_divisors.mpr
+  rw [← sigma_one_apply]
+  rw [show (3333 : ℕ)^2 = 3^2 * (11^2 * 101^2) by decide]
+  rw [isMultiplicative_sigma.map_mul_of_coprime (by decide : (5^3).Coprime (3^2 * (11^2 * 101^2))),
+    isMultiplicative_sigma.map_mul_of_coprime (by decide : (3^2).Coprime (11^2 * 101^2)),
+    isMultiplicative_sigma.map_mul_of_coprime (by decide : (11^2).Coprime (101^2)),
+    sigma_one_apply_prime_pow (by decide : Nat.Prime 5),
+    sigma_one_apply_prime_pow (by decide : Nat.Prime 3),
+    sigma_one_apply_prime_pow (by decide : Nat.Prime 11),
+    sigma_one_apply_prime_pow (by decide : Nat.Prime 101)]
+  decide
+
+/-- The Euler prime 5 cannot supply a factor 101: a divisor forced by its component
+would already be abundant. This permits 5 dividing a square component. -/
+theorem five_not_euler_source {k m : ℕ} (hk : k % 4 = 1) (hcop : Nat.Coprime 5 m)
+    (hn : Nat.Perfect (5 ^ k * m ^ 2)) : ¬ 101 ∣ sigma 1 (5 ^ k) := by
+  intro hs
+  have hk100 : k % 100 = 49 := by
+    have h := euler_source_exponent_101 (r := 5) (by decide) (by decide) hk hs
+    rcases h with h | h
+    · omega
+    · exact h.2
+  have hk50 : 50 ∣ k + 1 := by omega
+  have hforced : 3333 ∣ sigma 1 (5 ^ k) := by
+    apply (ZMod.natCast_eq_zero_iff _ 3333).mp
+    rw [sigma_one_apply_prime_pow (by decide : Nat.Prime 5), Nat.cast_sum]
+    simp only [Nat.cast_pow]
+    obtain ⟨t, ht⟩ := hk50
+    rw [ht]
+    exact sum_blocks (by decide +kernel) t
+  have hprod : sigma 1 (5 ^ k) * sigma 1 (m ^ 2) = 2 * (5 ^ k * m ^ 2) := by
+    rw [← isMultiplicative_sigma.map_mul_of_coprime ((hcop.pow_left k).pow_right 2), sigma_one_apply]
+    exact (Nat.perfect_iff_sum_divisors_eq_two_mul hn.2).mp hn
+  have hdiv : 3333 ∣ 2 * (5 ^ k * m ^ 2) :=
+    hprod ▸ hforced.trans (dvd_mul_right _ _)
+  have hm2 := ((by decide : Nat.Coprime 3333 5).pow_right k).dvd_of_dvd_mul_left
+    ((by decide : Nat.Coprime 3333 2).dvd_of_dvd_mul_left hdiv)
+  have hsfree : Squarefree (3333 : ℕ) := by
+    rw [show (3333 : ℕ) = 3 * (11 * 101) by decide,
+      Nat.squarefree_mul (by decide : Nat.Coprime 3 (11 * 101)),
+      Nat.squarefree_mul (by decide : Nat.Coprime 11 101)]
+    exact ⟨(by decide : Nat.Prime 3).prime.squarefree,
+      (by decide : Nat.Prime 11).prime.squarefree, (by decide : Nat.Prime 101).prime.squarefree⟩
+  have hm := (hsfree.dvd_pow_iff_dvd (by decide : 2 ≠ 0)).mp hm2
+  have hd : 5 ^ 3 * 3333 ^ 2 ∣ 5 ^ k * m ^ 2 :=
+    Nat.mul_dvd_mul (pow_dvd_pow 5 (by omega)) (pow_dvd_pow_of_dvd hm 2)
+  exact ((Nat.perfect_iff_not_abundant_and_not_deficient hn.2.ne).mp hn).1
+    (abundant_forced_divisor.of_dvd hd hn.2.ne')
+
 end PerfectCofactor
 #print axioms PerfectCofactor.valuation
 #print axioms PerfectCofactor.valuation_101
@@ -255,3 +307,4 @@ end PerfectCofactor
 #print axioms PerfectCofactor.small_sources_101
 #print axioms PerfectCofactor.square_source_exponent_101
 #print axioms PerfectCofactor.euler_source_exponent_101
+#print axioms PerfectCofactor.five_not_euler_source
