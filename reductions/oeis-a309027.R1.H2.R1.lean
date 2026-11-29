@@ -186,6 +186,150 @@ theorem exclude_auxiliary_divisor (c : ℤ) (p k q : ℕ) (hp8 : p % 8 = 3)
   rw [hm, Nat.mul_comm q m, pow_mul] at ha
   exact split_prime_obstruction q hq h4 hr _ ha
 
+namespace AuxiliaryPrimes
+
+/-- A nonzero q-th power in the auxiliary field has order dividing f. The
+two evaluation maps at ±t then give a finite check on at most f+1 values. -/
+private theorem certify (q r f : ℕ) [Fact r.Prime] (t g : ZMod r)
+    (hq : 0 < q) (hf : 0 < f) (hr : q*f = r-1) (ht : t*t = -2)
+    (hg : g^f = 1) (horder : ∀ i : Fin f, i.val ≠ 0 → g^i.val ≠ 1)
+    (test : ∀ A ∈ (0 :: (List.finRange f).map (fun i => g^i.val)),
+      (1-t)*A-4*t ≠ 0 ∧ ((1-t)*A-4*t)^f ≠ (1+t)^f)
+    (z : Zsqrtd (-2)) : (z^q).im - (z^q).re ≠ 2 := by
+  intro hd
+  let F := Zsqrtd.lift (d := -2) (R := ZMod r) ⟨t, by simpa using ht⟩
+  let G := Zsqrtd.lift (d := -2) (R := ZMod r) ⟨-t, by simpa using ht⟩
+  let A := F (z^q)
+  let B := G (z^q)
+  have hlin : (1-t)*A-4*t = (1+t)*B := by
+    have h := congrArg (Int.cast : ℤ → ZMod r) hd
+    push_cast at h
+    dsimp [A, B, F, G, Zsqrtd.lift]
+    linear_combination 2*t*h
+  have member (x : ZMod r) : x^q = 0 ∨ (x^q)^f = 1 := by
+    by_cases hx : x = 0
+    · left; simp [hx,hq.ne']
+    · right; rw [← pow_mul, hr]; exact ZMod.pow_card_sub_one_eq_one hx
+  let : NeZero f := ⟨hf.ne'⟩
+  have hgen := IsPrimitiveRoot.mk_of_lt g hf hg (fun j hj hjf => horder ⟨j,hjf⟩ hj.ne')
+  have hin : A ∈ (0 :: (List.finRange f).map (fun i => g^i.val)) := by
+    rcases member (F z) with h | h
+    · exact List.mem_cons.mpr (Or.inl (by simpa [A,map_pow] using h))
+    · obtain ⟨j,hj,hj'⟩ := hgen.eq_pow_of_pow_eq_one h
+      apply List.mem_cons.mpr; right
+      exact List.mem_map.mpr ⟨⟨j,hj⟩, by simp, by simpa [A,map_pow] using hj'⟩
+  obtain ⟨hnz,hneq⟩ := test A hin
+  rcases member (G z) with h | h
+  · apply hnz; rw [hlin]; simp [B,map_pow,h]
+  · apply hneq; rw [hlin, mul_pow]; simp [B,map_pow,h]
+
+private structure Witness where
+  q : ℕ
+  r : ℕ
+  f : ℕ
+  root : ℕ
+  generator : ℕ
+
+private def Valid (w : Witness) : Prop :=
+  let t : ZMod w.r := w.root
+  let g : ZMod w.r := w.generator
+  (2 ≤ w.r ∧ w.r < 212^2 ∧
+      ∀ d : Fin 212, 2 ≤ d.val → d.val*d.val ≤ w.r → ¬ d.val ∣ w.r) ∧ 0 < w.q ∧ 0 < w.f ∧ w.q*w.f = w.r-1 ∧ t*t = -2 ∧ g^w.f = 1 ∧
+    (∀ i : Fin w.f, i.val ≠ 0 → g^i.val ≠ 1) ∧
+    ∀ A ∈ (0 :: (List.finRange w.f).map (fun i => g^i.val)),
+      (1-t)*A-4*t ≠ 0 ∧ ((1-t)*A-4*t)^w.f ≠ (1+t)^w.f
+
+private instance (w : Witness) : Decidable (Valid w) := by
+  unfold Valid
+  infer_instance
+
+private theorem valid_excludes (w : Witness) (h : Valid w) (z : Zsqrtd (-2)) :
+    (z^w.q).im - (z^w.q).re ≠ 2 := by
+  obtain ⟨hp,hq,hf,hr,ht,hg,ho,hc⟩ := h
+  have hprime : w.r.Prime := Nat.prime_def_le_sqrt.mpr ⟨hp.1, by
+    intro m hm hle
+    have hsq := Nat.le_sqrt.mp hle
+    have hbound : m < 212 := lt_of_le_of_lt hle (Nat.sqrt_lt'.mpr hp.2.1)
+    exact hp.2.2 ⟨m,hbound⟩ hm hsq⟩
+  let : Fact w.r.Prime := ⟨hprime⟩
+  exact certify w.q w.r w.f (w.root : ZMod w.r) (w.generator : ZMod w.r)
+    hq hf hr ht hg ho hc z
+
+private def witnesses : List Witness := [
+  ⟨5, 11, 2, 3, 10⟩,
+  ⟨17, 137, 8, 51, 10⟩,
+  ⟨29, 59, 2, 23, 58⟩,
+  ⟨37, 593, 16, 260, 82⟩,
+  ⟨41, 83, 2, 9, 82⟩,
+  ⟨43, 947, 22, 250, 17⟩,
+  ⟨47, 283, 6, 127, 45⟩,
+  ⟨53, 107, 2, 31, 106⟩,
+  ⟨59, 827, 14, 122, 20⟩,
+  ⟨61, 977, 16, 311, 52⟩,
+  ⟨67, 2011, 30, 889, 72⟩,
+  ⟨71, 569, 8, 216, 76⟩,
+  ⟨73, 4673, 64, 1117, 48⟩,
+  ⟨79, 2371, 30, 1059, 1025⟩,
+  ⟨83, 2657, 32, 1045, 13⟩,
+  ⟨89, 179, 2, 78, 178⟩,
+  ⟨97, 971, 10, 179, 168⟩,
+  ⟨101, 809, 8, 283, 44⟩,
+  ⟨103, 619, 6, 288, 253⟩,
+  ⟨107, 643, 6, 206, 178⟩,
+  ⟨109, 1091, 10, 33, 79⟩,
+  ⟨113, 227, 2, 15, 226⟩,
+  ⟨127, 3049, 24, 1183, 155⟩,
+  ⟨131, 787, 6, 347, 380⟩,
+  ⟨137, 6577, 48, 2562, 226⟩,
+  ⟨139, 6673, 48, 1607, 755⟩,
+  ⟨149, 1193, 8, 162, 362⟩,
+  ⟨151, 907, 6, 173, 385⟩,
+  ⟨157, 1571, 10, 322, 179⟩,
+  ⟨163, 2609, 16, 1279, 460⟩,
+  ⟨167, 2339, 14, 282, 190⟩,
+  ⟨173, 347, 2, 107, 346⟩,
+  ⟨179, 1433, 8, 165, 342⟩,
+  ⟨181, 1811, 10, 383, 619⟩,
+  ⟨191, 6113, 32, 708, 131⟩,
+  ⟨193, 1931, 10, 623, 114⟩,
+  ⟨197, 3547, 18, 861, 447⟩,
+  ⟨199, 44179, 222, 5710, 801⟩]
+
+set_option maxRecDepth 10000 in
+set_option maxHeartbeats 8000000 in
+private theorem verified : ∀ w ∈ witnesses, Valid w := by decide
+
+set_option maxRecDepth 16000 in
+/-- Every prime degree between 37 and 199, and the degrees 5, 17, and 29. -/
+theorem degree_exclusion (q : ℕ) (hq : q.Prime)
+    (h : q = 5 ∨ q = 17 ∨ q = 29 ∨ (37 ≤ q ∧ q ≤ 199)) (z : Zsqrtd (-2)) :
+    (z^q).im - (z^q).re ≠ 2 := by
+  have found : ∀ i : Fin 200, (∀ d : Fin 15, 2 ≤ d.val → d.val < i.val → ¬ d.val ∣ i.val) →
+      (i.val = 5 ∨ i.val = 17 ∨ i.val = 29 ∨ 37 ≤ i.val) →
+      i.val ∈ witnesses.map Witness.q := by
+    decide
+  have hsmall : ∀ d : Fin 15, 2 ≤ d.val → d.val < q → ¬ d.val ∣ q := by
+    intro d h2 hlt hd
+    have := (Nat.dvd_prime hq).mp hd
+    omega
+  have hmem := found ⟨q, by omega⟩ hsmall (by change q = 5 ∨ q = 17 ∨ q = 29 ∨ 37 ≤ q; omega)
+  obtain ⟨w, hw, hq'⟩ := List.mem_map.mp hmem
+  change w.q = q at hq'
+  rw [← hq']
+  exact valid_excludes w (verified w hw) z
+
+end AuxiliaryPrimes
+
+/-- The finite certificates exclude all odd multiples of the listed prime degrees. -/
+theorem exclude_certified_divisor (c : ℤ) (p k q : ℕ) (hp8 : p % 8 = 3)
+    (hk : Odd k) (hq : q.Prime) (h : q = 5 ∨ q = 17 ∨ q = 29 ∨ (37 ≤ q ∧ q ≤ 199))
+    (hdvd : q ∣ k) : (p : ℤ)^k ≠ 12*c^2+4*c+3 := by
+  intro he
+  obtain ⟨a, _, ha⟩ := power_coordinates c p k hp8 hk he
+  obtain ⟨m, hm⟩ := hdvd
+  rw [hm, Nat.mul_comm q m, pow_mul] at ha
+  exact AuxiliaryPrimes.degree_exclusion q hq h _ ha
+
 /-- The parity consequence of the integral-point classification for the Mordell
 curve of parameter −72 (Bennett–Ghadermarzi, 2015, table entry −72). -/
 def H1 : Prop := ∀ X Y : ℤ, Y^2 = X^3 - 72 → Even Y
@@ -193,7 +337,8 @@ def H1 : Prop := ∀ X Y : ℤ, Y^2 = X^3 - 72 → Even Y
 /-- The remaining prime-degree binary Thue equations, restricted to the norms
 which can occur in the original problem. -/
 def H2 : Prop := ∀ (q p m : ℕ) (z : Zsqrtd (-2)), q.Prime → 5 ≤ q →
-    ¬ (q % 4 = 1 ∧ (2*q+1).Prime) → p.Prime → p ≠ 3 → p % 8 = 3 →
+    ¬ (q % 4 = 1 ∧ (2*q+1).Prime) → ¬ (q = 17 ∨ (37 ≤ q ∧ q ≤ 199)) →
+    p.Prime → p ≠ 3 → p % 8 = 3 →
     0 < m → Odd m → z.norm = (p : ℤ)^m → (z^q).im - (z^q).re ≠ 2
 
 theorem main : H1 → H2 → OMA.R_oeis_a309027_R1.H2 := by
@@ -216,11 +361,13 @@ theorem main : H1 → H2 → OMA.R_oeis_a309027_R1.H2 := by
   have hq5 : 5 ≤ q := by have := hq.two_le; obtain ⟨v,hv⟩ := hqodd; omega
   obtain ⟨a, ha, hd⟩ := power_coordinates c p k hp8 hodd he
   rw [hm, Nat.mul_comm q m, pow_mul] at hd
+  by_cases hfinite : q = 17 ∨ (37 ≤ q ∧ q ≤ 199)
+  · exact AuxiliaryPrimes.degree_exclusion q hq (by omega) _ hd
   by_cases hs : q % 4 = 1 ∧ (2*q+1).Prime
   · exact split_prime_obstruction q hq hs.1 hs.2 _ hd
   · have hnorm : (a^m).norm = (p : ℤ)^m := by
       change Zsqrtd.normMonoidHom (a^m) = _
       rw [map_pow]; exact congrArg (fun v : ℤ => v^m) ha
-    exact hthue q p m _ hq hq5 hs hp hp3 hp8 hmpos hmodd hnorm hd
+    exact hthue q p m _ hq hq5 hs hfinite hp hp3 hp8 hmpos hmodd hnorm hd
 
 end OMA.R_oeis_a309027_R1_H2_R1
