@@ -38,14 +38,16 @@ private theorem assign (c : V → V → K) (anchor : L ↪ V) (T : Finset V) (G 
   · intro k l eq
     exact anchor.injective (congrArg Prod.fst (h.colour_inj (hf k) (hf l) eq))
 
-/-- Attach all deleted leaves at once, using only new targets and colours. -/
-theorem extend_with_resources (c : V → V → K) (sym : ∀ u v, c u v = c v u) (f : I ↪ V) (parent : L ↪ I)
+omit [Fintype L] [DecidableEq K] in
+/-- Assemble the extended graph from a supplied leaf assignment. Several
+leaves may share their parent, as in a star forest. -/
+theorem from_leaves (c : V → V → K) (sym : ∀ u v, c u v = c v u) (f : I ↪ V) (parent : L → I)
     (R : I → I → Prop) (old : Rainbow c f R) (T : Finset V) (G : Finset K)
     (freshV : Disjoint (univ.image f) T) (freshC : ∀ i j, R i j → c (f i) (f j) ∉ G)
-    {M : Finset (V × V)} (h : Covers c M (univ.image (parent.trans f)) T G) :
+    (l : L ↪ V) (position : ∀ j, l j ∈ T) (col : ∀ j, c (f (parent j)) (l j) ∈ G)
+    (inj : Function.Injective (fun j => c (f (parent j)) (l j))) :
     ∃ g : I ⊕ L ↪ V, (∀ i, g (.inl i) = f i) ∧ Rainbow c g (Attached R parent) ∧
-      (∀ l, g (.inr l) ∈ T) ∧ (∀ l, c (g (.inl (parent l))) (g (.inr l)) ∈ G) := by
-  obtain ⟨l,position,col,inj⟩ := assign c (parent.trans f) T G h
+      (∀ j, g (.inr j) ∈ T) ∧ (∀ j, c (g (.inl (parent j))) (g (.inr j)) ∈ G) := by
   have sep (i : I) (j : L) : f i ≠ l j := fun e =>
     disjoint_left.mp freshV (mem_image_of_mem _ (mem_univ i)) (e ▸ position j)
   let g : I ⊕ L ↪ V := ⟨Sum.elim f l,by
@@ -80,6 +82,16 @@ theorem extend_with_resources (c : V → V → K) (sym : ∀ u v, c u v = c v u)
     | core s => exact (mixed s i (eq.symm.trans (sym (l i) _))).elim
     | leaf j => have same := inj ((sym _ (l i)).trans eq); subst j; simp
     | reverse j => have same := inj (((sym _ (l i)).trans eq).trans (sym (l j) _)); subst j; simp
+
+/-- Attach all deleted leaves at once, using only new targets and colours. -/
+theorem extend_with_resources (c : V → V → K) (sym : ∀ u v, c u v = c v u) (f : I ↪ V) (parent : L ↪ I)
+    (R : I → I → Prop) (old : Rainbow c f R) (T : Finset V) (G : Finset K)
+    (freshV : Disjoint (univ.image f) T) (freshC : ∀ i j, R i j → c (f i) (f j) ∉ G)
+    {M : Finset (V × V)} (h : Covers c M (univ.image (parent.trans f)) T G) :
+    ∃ g : I ⊕ L ↪ V, (∀ i, g (.inl i) = f i) ∧ Rainbow c g (Attached R parent) ∧
+      (∀ l, g (.inr l) ∈ T) ∧ (∀ l, c (g (.inl (parent l))) (g (.inr l)) ∈ G) := by
+  obtain ⟨l,position,col,inj⟩ := assign c (parent.trans f) T G h
+  exact from_leaves c sym f parent R old T G freshV freshC l position col inj
 
 /-- Attach all deleted leaves at once, using only new targets and colours. -/
 theorem extend (c : V → V → K) (sym : ∀ u v, c u v = c v u) (f : I ↪ V) (parent : L ↪ I)
