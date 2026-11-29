@@ -41,32 +41,39 @@ theorem loss {n : ℕ} (hn : 0 < n) (X Z : Finset (Host n)) (s p t x : ℝ)
     (fun d _ => one d)
   simpa [prob,Replete,bad,lt_sub_iff_add_lt] using uni
 
+/-- An independent p-sample of the original target retains at least half
+the expected linear lower bound, uniformly over the original pair. -/
+theorem fraction (p ξ ε : ℝ) (p0 : 0 < p) (p1 : p ≤ 1) (ξ0 : 0 < ξ) (ε0 : 0 < ε) :
+    ∀ᶠ n : ℕ in atTop, ∀ hn : 0 < n, ∀ X Z : Finset (Host n), Replete hn X Z (ξ*n) →
+      prob (bitMass p) (fun w => ¬Replete hn X (Z ∩ bitSet w) ((p*ξ/2)*n)) < ε := by
+  let t := min (1/4:ℝ) ((p*ξ)/192)
+  have t0 : 0 < t := lt_min (by norm_num) (by positivity)
+  have t4 : t*4 ≤ 1 := by have := min_le_left (1/4:ℝ) ((p*ξ)/192); dsimp [t]; linarith
+  have ts : 192*t ≤ p*ξ := by have := min_le_right (1/4:ℝ) ((p*ξ)/192); dsimp [t]; linarith
+  let q := Real.exp (-t*(p*ξ)/4)
+  have q1 : q < 1 := Real.exp_lt_one_iff.mpr (by nlinarith [mul_pos t0 (mul_pos p0 ξ0)])
+  have lim := (tendsto_pow_const_mul_const_pow_of_lt_one 1 (Real.exp_pos (-t*(p*ξ)/4)).le q1).const_mul (2:ℝ)
+  simp only [mul_zero,pow_one] at lim
+  filter_upwards [lim.eventually_lt_const ε0,eventually_ge_atTop 1] with n small hn
+  intro pos X Z rep
+  have eq : p*(ξ*n)-(p*ξ)*n/2 = (p*ξ/2)*n := by ring
+  have h := loss pos X Z (ξ*n) p t ((p*ξ)*n/2) p0.le p1 t0.le t4 rep
+  rw [eq] at h
+  apply h.trans_lt
+  have nn : 1 ≤ (n:ℝ) := by exact_mod_cast hn
+  have expSmall : Real.exp ((2*(n:ℝ)+1)*(t*4)^2-t*((p*ξ)*n/2)) ≤ q^n := by
+    rw [show q^n = Real.exp (n*(-t*(p*ξ)/4)) by rw [Real.exp_nat_mul]]
+    apply Real.exp_le_exp.mpr
+    nlinarith [mul_nonneg (show 0 ≤ (n:ℝ)-1 by linarith) (sq_nonneg t),
+      mul_nonneg (mul_nonneg t0.le (sub_nonneg.mpr ts)) (Nat.cast_nonneg (α:=ℝ) n)]
+  linarith [mul_le_mul_of_nonneg_left expSmall (Nat.cast_nonneg (α:=ℝ) n)]
+
 /-- At fixed repletion density, an independent half-sample retains a quarter
 of the original lower bound with failure tending to zero, uniformly in X,Z. -/
 theorem half (ξ ε : ℝ) (ξ0 : 0 < ξ) (ε0 : 0 < ε) :
     ∀ᶠ n : ℕ in atTop, ∀ hn : 0 < n, ∀ X Z : Finset (Host n), Replete hn X Z (ξ*n) →
       prob (bitMass (1/2)) (fun w => ¬Replete hn X (Z ∩ bitSet w) ((ξ/4)*n)) < ε := by
-  let t := min (1/4:ℝ) (ξ/384)
-  have t0 : 0 < t := lt_min (by norm_num) (by positivity)
-  have t4 : t*4 ≤ 1 := by have := min_le_left (1/4:ℝ) (ξ/384); dsimp [t]; linarith
-  have ts : 384*t ≤ ξ := by have := min_le_right (1/4:ℝ) (ξ/384); dsimp [t]; linarith
-  let q := Real.exp (-t*ξ/8)
-  have q1 : q < 1 := Real.exp_lt_one_iff.mpr (by nlinarith [mul_pos t0 ξ0])
-  have lim := (tendsto_pow_const_mul_const_pow_of_lt_one 1 (Real.exp_pos (-t*ξ/8)).le q1).const_mul (2:ℝ)
-  simp only [mul_zero,pow_one] at lim
-  filter_upwards [lim.eventually_lt_const ε0,eventually_ge_atTop 1] with n small hn
-  intro pos X Z rep
-  have eq : (1/2:ℝ)*(ξ*n)-ξ*n/4 = (ξ/4)*n := by ring
-  have h := loss pos X Z (ξ*n) (1/2) t (ξ*n/4) (by norm_num) (by norm_num) t0.le t4 rep
-  rw [eq] at h
-  apply h.trans_lt
-  have nn : 1 ≤ (n:ℝ) := by exact_mod_cast hn
-  have expSmall : Real.exp ((2*(n:ℝ)+1)*(t*4)^2-t*(ξ*n/4)) ≤ q^n := by
-    rw [show q^n = Real.exp (n*(-t*ξ/8)) by rw [Real.exp_nat_mul]]
-    apply Real.exp_le_exp.mpr
-    nlinarith [mul_nonneg (show 0 ≤ (n:ℝ)-1 by linarith) (sq_nonneg t),
-      mul_nonneg (mul_nonneg t0.le (sub_nonneg.mpr ts)) (Nat.cast_nonneg (α:=ℝ) n)]
-  linarith [mul_le_mul_of_nonneg_left expSmall (Nat.cast_nonneg (α:=ℝ) n)]
+  simpa only [show (1/2:ℝ)*ξ/2 = ξ/4 by ring] using fraction (1/2) ξ ε (by norm_num) (by norm_num) ξ0 ε0
 
 /-- Projection of independent vertex and colour masks onto the vertex mask. -/
 theorem project_mask {K V : Type*} [Fintype K] [Fintype V] [DecidableEq K] [DecidableEq V] (p : ℝ) (E : (V → Bool) → Prop) :
