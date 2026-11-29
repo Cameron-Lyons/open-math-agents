@@ -1,6 +1,11 @@
 import EtaPositive
 
-/-! Positivity of the central Mellin integral for the eta-product base curve. -/
+/-! Positivity of the central Mellin integral for the eta-product base curve.
+@kaleidoKurt previously proved nonvanishing for the literal eta form and
+weak BSD for E₁ in BSDCongruentBase.lean at
+89a234a8ff53a683ad4863c97cfc0d811aa7dfde. The independent disk-product
+proof here transfers the value to every positive-index matching cusp form
+allowed by the current Taylor/cardinality statement, at any Γ₀ level. -/
 
 namespace EtaCentral
 open UpperHalfPlane hiding I
