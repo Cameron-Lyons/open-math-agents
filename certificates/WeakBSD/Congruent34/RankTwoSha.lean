@@ -21,9 +21,9 @@ private instance : E.IsElliptic := by
 private theorem unitVal (m l : ℕ) (h : ¬ l ∣ m) : padicValRat l (m:ℚ) = 0 := by
   rw [padicValRat.of_nat,padicValNat.eq_zero_of_not_dvd h]; rfl
 
-private theorem original {d : ℚ} (hd : d ≠ 0)
+theorem original_classes_34 {d : ℚ} (hd : d ≠ 0)
     (hf : ∀ v : HeightOneSpectrum (𝓞 ℚ), originalQuarticPoint E.a₄ d (v.adicCompletion ℚ)) :
-    ∃ (P : E.Point) (r : ℚ), xClass E P = d*r^2 := by
+    ∃ (s : ℕ) (t : ℚ), (s=1 ∨ s=2 ∨ s=17 ∨ s=34) ∧ t≠0 ∧ (d=s*t^2 ∨ d= -(s*t^2)) := by
   have loc (l : ℕ) [Fact l.Prime] : Soluble (d:ℚ_[l]) (-1156) := by
     simpa using finite_places (b:=(-1156:ℚ)) hf l
   obtain ⟨s,t,_,hdiv,ht,h⟩ := quartic_support (b:=(-1156:ℚ)) (N:=34) hd (by norm_num)
@@ -33,6 +33,12 @@ private theorem original {d : ℚ} (hd : d ≠ 0)
     (fun l _ => by simpa using loc l)
   have all : ∀ s ∈ (34:ℕ).divisors, s=1 ∨ s=2 ∨ s=17 ∨ s=34 := by decide
   have hs' := all s (Nat.mem_divisors.mpr ⟨hdiv,by decide⟩)
+  exact ⟨s,t,hs',ht,h⟩
+
+private theorem original {d : ℚ} (hd : d ≠ 0)
+    (hf : ∀ v : HeightOneSpectrum (𝓞 ℚ), originalQuarticPoint E.a₄ d (v.adicCompletion ℚ)) :
+    ∃ (P : E.Point) (r : ℚ), xClass E P = d*r^2 := by
+  obtain ⟨s,t,hs',ht,h⟩ := original_classes_34 hd hf
   let P (x y : ℚ) (he : y^2 = x^3 - 1156*x) : E.Point :=
     .some x y (Affine.equation_iff_nonsingular.mp ((Affine.equation_iff _ _).mpr
       (by simpa [E,sub_eq_add_neg] using he)))
@@ -69,7 +75,7 @@ private theorem obstruction (s : ℕ) (hs : s=2 ∨ s=34) : ¬Soluble (s:ℚ_[2]
         push_cast at he ⊢; linear_combination he/34)
     exact (test U V W h).2 hW
 
-private theorem dual {d : ℚ} (hd : d ≠ 0)
+theorem dual_classes_34 {d : ℚ} (hd : d ≠ 0)
     (hf : ∀ (l : ℕ) [Fact l.Prime], Soluble (d:ℚ_[l]) 4624)
     (hi : Soluble (d:ℝ) 4624) : ∃ s t : ℚ, (s=1 ∨ s=17) ∧ t≠0 ∧ d=s*t^2 := by
   have hpos : 0 < (d:ℝ) := by
@@ -155,7 +161,7 @@ private theorem principalLine (c : locallyTrivialCocycles E) {hT : W.toAffine.No
     simp only [map_neg,map_ofNat]
     ring
   have hb : E.a₄ ≠ 0 := by norm_num [E]
-  obtain ⟨s,r,hs,hr,hds⟩ := dual hd0
+  obtain ⟨s,r,hs,hr,hds⟩ := dual_classes_34 hd0
     (fun l _ => by simpa using finite_places (b:=4624) (fun v => adapt (v.adicCompletion ℚ)
       (dual_of_local_trivial E _ d rfl rfl rfl rfl rfl hb ht hd c (c.property.2.2.2 v) hc)) l)
     (by simpa using real_place (b:=4624) (fun v => adapt v.Completion
