@@ -2,6 +2,10 @@ import Mathlib.Combinatorics.Hall.Finite
 import Mathlib.Combinatorics.Enumerative.DoubleCounting
 import Mathlib.Data.Fin.Tuple.Basic
 import Mathlib.Data.ZMod.Defs
+import Mathlib.Data.Nat.ModEq
+import Mathlib.Data.Nat.Prime.Basic
+import Mathlib.Tactic.Abel
+import Mathlib.Data.Finset.Powerset
 
 /-!
 # Assigning distinct endpoints to prescribed leaf-edge colours
@@ -267,5 +271,92 @@ theorem robust_signed_matching {ι : Type*} [Fintype ι] {n : ℕ}
     apply colour.injective
     apply signs_unique (signed_difference (pick i).1) (signed_difference (pick j).1)
     simpa only [neg_sub] using he
+
+private theorem midpoint_injective {n : ℕ} {a b : Fin (2*n+1)} (h : a+a = b+b) : a = b := by
+  have hh := congrArg Fin.val h
+  simp only [Fin.val_add] at hh
+  have mod : 2*a.val ≡ 2*b.val [MOD 2*n+1] := by simpa [Nat.ModEq, two_mul] using hh
+  have cop : (2*n+1).Coprime 2 := Nat.coprime_two_right.mpr ⟨n,rfl⟩
+  exact Fin.ext ((Nat.ModEq.cancel_left_of_coprime cop mod).eq_of_lt_of_lt a.isLt b.isLt)
+
+private theorem sum_endpoints {n : ℕ} (a : Fin (2*n+1)) (c : Fin n) :
+    (endpoints a c).sum id = a+a := by
+  have h : a+step c ≠ a-step c := by
+    rw [sub_eq_add_neg]
+    exact fun e => step_ne_neg c c (add_left_cancel e)
+  simp only [endpoints, Finset.sum_pair h, id_eq]
+  abel
+
+/-- Every four prescribed leaf-edge colours at distinct anchors can be matched
+if both signs are available. A family of four different unordered pairs has
+at least as many vertices as pairs in every subfamily. -/
+theorem four_anchors {ι : Type*} [Fintype ι] {n : ℕ} (size : Fintype.card ι ≤ 4)
+    (anchor : ι ↪ Fin (2*n+1)) (colour : ι ↪ Fin n) :
+    ∃ f : ι ↪ Fin (2*n+1), ∀ i, f i ∈ endpoints (anchor i) (colour i) := by
+  classical
+  let opts := fun i => endpoints (anchor i) (colour i)
+  have inj : Function.Injective opts := by
+    intro i j eq
+    have h := congrArg (fun S : Finset (Fin (2*n+1)) => S.sum id) eq
+    simp only [opts, sum_endpoints] at h
+    exact anchor.injective (midpoint_injective h)
+  obtain ⟨f,fi,pick⟩ := (all_card_le_biUnion_card_iff_existsInjective' opts).mp (by
+    intro s
+    let U := s.biUnion opts
+    by_contra! small
+    have hs := (Finset.card_le_univ s).trans size
+    have hu : U.card < s.card := small
+    have sub : s.image opts ⊆ U.powersetCard 2 := by
+      intro S h
+      obtain ⟨i,hi,rfl⟩ := mem_image.mp h
+      exact mem_powersetCard.mpr ⟨fun x hx => mem_biUnion.mpr ⟨i,hi,hx⟩, endpoints_card _ _⟩
+    have count := card_le_card sub
+    rw [card_image_of_injective _ inj, card_powersetCard] at count
+    have all : ∀ r : Fin 4, (r:ℕ).choose 2 ≤ r := by decide
+    have h := all ⟨U.card,by omega⟩
+    exact (Nat.not_le_of_lt hu) (count.trans h))
+  exact ⟨⟨f,fi⟩,pick⟩
+
+/-- For any sufficiently large host, five distinct anchors with five different
+prescribed colours can have only four possible targets in total. The four
+targets are all different from the anchors. -/
+theorem five_anchors_obstruction (n : ℕ) (hn : 10 ≤ n) :
+    ∃ a : Fin 5 ↪ Fin (2*n+1), ∃ c : Fin 5 ↪ Fin n, ∃ U : Finset ℕ,
+      U.card = 4 ∧ (∀ i, (a i).val ∉ U) ∧
+      (∀ i, ∀ z ∈ endpoints (a i) (c i), z.val ∈ U) ∧
+      ¬∃ f : Fin 5 ↪ Fin (2*n+1), ∀ i, f i ∈ endpoints (a i) (c i) := by
+  let A (i : Fin 5) : ℕ := match i.val with | 0 => 1 | 1 => 4 | 2 => 10 | 3 => 5 | _ => 11
+  let C (i : Fin 5) : ℕ := match i.val with | 0 => 0 | 1 => 3 | 2 => 9 | 3 => 2 | _ => 8
+  let U : Finset ℕ := {0,2,8,20}
+  have ta : ∀ i, A i ≤ 11 := by decide
+  have tc : ∀ i, C i < 10 := by decide
+  have ai : ∀ i j, A i = A j → i = j := by decide
+  have ci : ∀ i j, C i = C j → i = j := by decide
+  let a : Fin 5 ↪ Fin (2*n+1) := ⟨fun i => ⟨A i,by have := ta i; omega⟩,
+    fun i j h => ai i j (congrArg Fin.val h)⟩
+  let c : Fin 5 ↪ Fin n := ⟨fun i => ⟨C i,by have := tc i; omega⟩,
+    fun i j h => ci i j (congrArg Fin.val h)⟩
+  have tab : ∀ i, C i+1 ≤ A i ∧ A i+(C i+1) ≤ 20 ∧
+      A i+(C i+1) ∈ U ∧ A i-(C i+1) ∈ U := by decide
+  have pick (i) (z) (h : z ∈ endpoints (a i) (c i)) : z.val ∈ U := by
+    obtain ⟨le,hi,plus,minus⟩ := tab i
+    rcases (by simpa only [endpoints, mem_insert, mem_singleton] using h :
+      z = a i + step (c i) ∨ z = a i - step (c i)) with rfl|rfl
+    · rw [Fin.val_add_eq_of_add_lt (show A i+(C i+1) < 2*n+1 by omega)]
+      exact plus
+    · rw [Fin.sub_val_of_le (show step (c i) ≤ a i from le)]
+      exact minus
+  have card : U.card = 4 := by decide
+  refine ⟨a,c,U,card,show ∀ i, A i ∉ U by decide,pick,?_⟩
+  rintro ⟨f,ok⟩
+  let labels := fun i => (f i).val
+  have inj : Function.Injective labels := fun i j hh => f.injective (Fin.ext hh)
+  have sub : Finset.univ.image labels ⊆ U := by
+    intro x hx
+    obtain ⟨i,_,rfl⟩ := mem_image.mp hx
+    exact pick i _ (ok i)
+  have bad := card_le_card sub
+  rw [card_image_of_injective _ inj,card_univ,Fintype.card_fin,card] at bad
+  omega
 
 end KotzigLeaf
