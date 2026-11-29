@@ -11,7 +11,7 @@ namespace KotzigNibbleVariance
 open Finset KotzigReservoir KotzigFinishingLaw
 variable {Ω I A : Type*} [Fintype Ω] [DecidableEq A]
 
-private theorem loss_pow (s : ℝ) (s0 : 0 ≤ s) (s1 : s ≤ 1) (m : ℕ) :
+theorem loss_pow (s : ℝ) (s0 : 0 ≤ s) (s1 : s ≤ 1) (m : ℕ) :
     1-s^m ≤ (1-s)*m := by
   induction m with
   | zero => simp
