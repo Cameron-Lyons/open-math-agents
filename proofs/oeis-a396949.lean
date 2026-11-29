@@ -1,208 +1,216 @@
 import OMAStatements.S_oeis_a396949
 
-open Asymptotics Filter Finset
+-- 2026-11-29: independent compression candidate, NOT freshly Lean verified.
+-- Original certificate unchanged; no submission or kernel acceptance claimed.
 
-namespace OMA.A396949
-
-/-
-Use five fixed primes and one large prime p. Four independent exponents range from 1 to
-p/4, the fifth balances their sum, and p has exponent one. For every such choice, the number
-lies below p * 11^(p+21). This gives a quartic lower bound in log of the endpoint along primes.
+/-!
+For a large prime p, distribute p+21 positive exponents over 2,3,5,7,11
+and give p exponent 1.  A four-dimensional box yields order p^4 distinct
+members below p*11^(p+21), whose logarithm is at most 31p.  This contradicts
+even the proposed cubic-logarithm upper bound.  The source's fixed-support
+characterization and classical unique factorization are prior mathematics.
+The known one-prime family p^(p-1) (A036878) is also prior; the construction
+below instead uses six distinct prime factors and four free exponents.
+Credit: Cornelius Lytollis (@con123-gif), assisted by ChatGPT/Codex.
 -/
 
-private abbrev Choices (p : ℕ) :=
-  Fin (p / 4) × Fin (p / 4) × Fin (p / 4) × Fin (p / 4)
+open scoped BigOperators
+open OMA.S_oeis_a396949
 
-private def smallPrimes : Finset ℕ := {2, 3, 5, 7, 11}
+namespace A396949Certificate
 
-private def stock (p : ℕ) : Finset ℕ := insert p smallPrimes
+private abbrev Box (p : ℕ) := Fin 4 → Fin (p / 4 + 1)
 
-private def mass {p : ℕ} (t : Choices p) : ℕ :=
-  (t.1 : ℕ) + (t.2.1 : ℕ) + (t.2.2.1 : ℕ) + (t.2.2.2 : ℕ) + 4
+private def total {p : ℕ} (u : Box p) : ℕ :=
+  (u 0 : ℕ) + (u 1 : ℕ) + (u 2 : ℕ) + (u 3 : ℕ)
 
-private theorem massLe {p : ℕ} (t : Choices p) : mass t ≤ p := by
-  have h₁ := t.1.isLt
-  have h₂ := t.2.1.isLt
-  have h₃ := t.2.2.1.isLt
-  have h₄ := t.2.2.2.isLt
-  unfold mass
+private def lastExponent {p : ℕ} (u : Box p) : ℕ := p + 17 - total u
+
+private def witness (p : ℕ) (u : Box p) : ℕ :=
+  2 ^ ((u 0 : ℕ) + 1) * 3 ^ ((u 1 : ℕ) + 1) *
+    5 ^ ((u 2 : ℕ) + 1) * 7 ^ ((u 3 : ℕ) + 1) *
+    11 ^ lastExponent u * p
+
+private noncomputable def factors (p : ℕ) (u : Box p) : ℕ →₀ ℕ :=
+  Finsupp.single 2 ((u 0 : ℕ) + 1) +
+  Finsupp.single 3 ((u 1 : ℕ) + 1) +
+  Finsupp.single 5 ((u 2 : ℕ) + 1) +
+  Finsupp.single 7 ((u 3 : ℕ) + 1) +
+  Finsupp.single 11 (lastExponent u) + Finsupp.single p 1
+
+private lemma total_le {p : ℕ} (u : Box p) : total u ≤ p := by
+  have h0 := (u 0).isLt
+  have h1 := (u 1).isLt
+  have h2 := (u 2).isLt
+  have h3 := (u 3).isLt
+  unfold total
   omega
 
-private def exponent (p : ℕ) (t : Choices p) (q : ℕ) : ℕ :=
-  if q = 2 then (t.1 : ℕ) + 1 else
-  if q = 3 then (t.2.1 : ℕ) + 1 else
-  if q = 5 then (t.2.2.1 : ℕ) + 1 else
-  if q = 7 then (t.2.2.2 : ℕ) + 1 else
-  if q = 11 then p + 21 - mass t else 1
-
-private theorem exponentPos {p : ℕ} (t : Choices p) (q : ℕ) : 0 < exponent p t q := by
-  have h := massLe t
-  unfold exponent
-  split_ifs <;> omega
-
-private theorem exponentAtPrime {p : ℕ} (hp : 11 < p) (t : Choices p) :
-    exponent p t p = 1 := by
-  unfold exponent
-  split_ifs <;> omega
-
-private theorem sumExp {p : ℕ} (t : Choices p) :
-    ∑ q ∈ smallPrimes, exponent p t q = p + 21 := by
-  have h := massLe t
-  norm_num [smallPrimes, exponent, sum_insert, mass] at *
+private lemma last_pos {p : ℕ} (u : Box p) : 0 < lastExponent u := by
+  have := total_le u
+  unfold lastExponent
   omega
 
-private noncomputable def exponents (p : ℕ) (t : Choices p) : ℕ →₀ ℕ :=
-  Finsupp.onFinset (stock p) (fun q => if q ∈ stock p then exponent p t q else 0) (by aesop)
-
-private theorem supportExponents (p : ℕ) (t : Choices p) :
-    (exponents p t).support = stock p := by
-  ext q
-  by_cases h : q ∈ stock p
-  · simp [exponents, h, (exponentPos t q).ne']
-  · simp [exponents, h]
-
-private theorem evalExponents {p : ℕ} (t : Choices p) {q : ℕ} (hq : q ∈ stock p) :
-    exponents p t q = exponent p t q := by simp [exponents, hq]
-
-private noncomputable def value (p : ℕ) (t : Choices p) : ℕ := (exponents p t).prod (· ^ ·)
-
-private theorem stockPrime {p q : ℕ} (hp : p.Prime) (hq : q ∈ stock p) : q.Prime := by
-  simp [stock, smallPrimes] at hq
-  rcases hq with rfl | rfl | rfl | rfl | rfl | rfl
-  · exact hp
-  all_goals norm_num
-
-private theorem stockNotSmall {p : ℕ} (hp : 11 < p) : p ∉ smallPrimes := by
-  simp [smallPrimes]
+private lemma exponent_sum {p : ℕ} (u : Box p) :
+    ((u 0 : ℕ) + 1) + ((u 1 : ℕ) + 1) + ((u 2 : ℕ) + 1) +
+      ((u 3 : ℕ) + 1) + lastExponent u = p + 21 := by
+  have := total_le u
+  unfold lastExponent total at *
   omega
 
-private theorem valueFactorization {p : ℕ} (hp : p.Prime) (t : Choices p) :
-    (value p t).factorization = exponents p t := by
-  apply Nat.prod_pow_factorization_eq_self
-  rw [supportExponents]
-  exact fun _ hq => stockPrime hp hq
+private lemma witness_factorization {p : ℕ} (hp : p.Prime) (u : Box p) :
+    (witness p u).factorization = factors p u := by
+  have hppos := hp.pos
+  simp (disch := positivity) only [witness, factors, Nat.factorization_mul,
+    Nat.prime_two.factorization_pow,
+    (by norm_num : Nat.Prime 3).factorization_pow,
+    (by norm_num : Nat.Prime 5).factorization_pow,
+    (by norm_num : Nat.Prime 7).factorization_pow,
+    (by norm_num : Nat.Prime 11).factorization_pow, hp.factorization]
 
-private theorem valuePos {p : ℕ} (hp : p.Prime) (t : Choices p) : 0 < value p t := by
-  unfold value Finsupp.prod
-  rw [supportExponents]
-  exact prod_pos fun q hq => pow_pos (stockPrime hp hq).pos _
-
-private theorem memberValue {p : ℕ} (hp : p.Prime) (hp' : 11 < p) (t : Choices p) :
-    OMA.S_oeis_a396949.member (value p t) := by
-  unfold OMA.S_oeis_a396949.member
-  rw [valueFactorization hp, supportExponents]
-  have hsum : (∑ q ∈ stock p, exponents p t q) = ∑ q ∈ stock p, exponent p t q :=
-    sum_congr rfl fun _ hq => evalExponents t hq
-  rw [hsum]
-  have hnot := stockNotSmall hp'
-  simp only [stock, card_insert_of_notMem hnot, sum_insert hnot, exponentAtPrime hp', sumExp]
-  norm_num [smallPrimes, sum_insert, card_insert_of_notMem]
-  omega
-
-private def bound (p : ℕ) : ℕ := p * 11 ^ (p + 21)
-
-private theorem valueLe {p : ℕ} (hp : 11 < p) (t : Choices p) : value p t ≤ bound p := by
-  unfold value Finsupp.prod bound
-  rw [supportExponents]
-  have hprod : (∏ q ∈ stock p, q ^ exponents p t q) =
-      ∏ q ∈ stock p, q ^ exponent p t q :=
-    prod_congr rfl fun q hq => congrArg (q ^ ·) (evalExponents t hq)
-  rw [hprod]
-  simp only [stock, prod_insert (stockNotSmall hp), exponentAtPrime hp, pow_one]
-  apply Nat.mul_le_mul_left
-  calc
-    _ ≤ ∏ q ∈ smallPrimes, 11 ^ exponent p t q := by
-      apply prod_le_prod'
-      intro q hq
-      apply Nat.pow_le_pow_left
-      simp [smallPrimes] at hq
-      omega
-    _ = _ := by rw [prod_pow_eq_pow_sum, sumExp]
-
-private theorem valueInjective {p : ℕ} (hp : p.Prime) : Function.Injective (value p) := by
-  intro t u h
-  have hfu := congrArg Nat.factorization h
-  rw [valueFactorization hp, valueFactorization hp] at hfu
-  have he (q : ℕ) (hq : q ∈ stock p) : exponent p t q = exponent p u q := by
-    rw [← evalExponents t hq, ← evalExponents u hq, hfu]
-  apply Prod.ext
-  · apply Fin.ext
-    simpa [exponent] using he 2 (by simp [stock, smallPrimes])
-  · apply Prod.ext
-    · apply Fin.ext
-      simpa [exponent] using he 3 (by simp [stock, smallPrimes])
-    · apply Prod.ext
-      · apply Fin.ext
-        simpa [exponent] using he 5 (by simp [stock, smallPrimes])
-      · apply Fin.ext
-        simpa [exponent] using he 7 (by simp [stock, smallPrimes])
-
-private theorem countLower {p : ℕ} (hp : p.Prime) (hp' : 11 < p) :
-    (p / 4) ^ 4 ≤ OMA.S_oeis_a396949.count (bound p) := by
+private lemma factors_support {p : ℕ} (hp13 : 13 ≤ p) (u : Box p) :
+    (factors p u).support = {2, 3, 5, 7, 11, p} := by
   classical
-  have hsub : univ.image (value p) ⊆
-      (range (bound p + 1)).filter fun n => 0 < n ∧ OMA.S_oeis_a396949.member n := by
-    intro n hn
-    obtain ⟨t, _, rfl⟩ := mem_image.mp hn
-    exact mem_filter.mpr ⟨mem_range.mpr (by have := valueLe hp' t; omega),
-      valuePos hp t, memberValue hp hp' t⟩
-  simpa [OMA.S_oeis_a396949.count, card_image_of_injective _ (valueInjective hp),
-    Fintype.card_prod, pow_succ, mul_assoc] using card_le_card hsub
+  have he := (last_pos u).ne'
+  unfold factors
+  simp only [Finsupp.support_add_eq_union]
+  rw [Finsupp.support_single 2 (by omega), Finsupp.support_single 3 (by omega),
+    Finsupp.support_single 5 (by omega), Finsupp.support_single 7 (by omega),
+    Finsupp.support_single 11 he, Finsupp.support_single p (by omega)]
+  ext q
+  simp only [Finset.mem_union, Finset.mem_singleton, Finset.mem_insert]
+  tauto
 
-private theorem boundLeLog {p : ℕ} (hp : 11 < p) :
-    Real.log (bound p : ℝ) ≤ 31 * (p : ℝ) := by
-  have hp' : (11 : ℝ) < (p : ℝ) := by exact_mod_cast hp
-  have hpp : (0 : ℝ) < p := by linarith
-  have h11 := Real.log_le_sub_one_of_pos (show (0 : ℝ) < 11 by norm_num)
-  have hpLog := Real.log_le_sub_one_of_pos hpp
-  have hmul := mul_le_mul_of_nonneg_left h11 (show 0 ≤ (p : ℝ) + 21 by positivity)
-  unfold bound
-  rw [Nat.cast_mul, Nat.cast_pow, Real.log_mul hpp.ne' (by positivity), Real.log_pow]
-  push_cast
-  norm_num at hmul
-  linarith
+private lemma witness_member {p : ℕ} (hp : p.Prime) (hp13 : 13 ≤ p)
+    (u : Box p) : member (witness p u) := by
+  classical
+  have h2 : p ≠ 2 := by omega
+  have h3 : p ≠ 3 := by omega
+  have h5 : p ≠ 5 := by omega
+  have h7 : p ≠ 7 := by omega
+  have h11 : p ≠ 11 := by omega
+  have hs := exponent_sum u
+  unfold member
+  rw [witness_factorization hp u, factors_support hp13 u]
+  simp [factors, Finsupp.single_apply, h2, h3, h5, h7, h11,
+    Ne.symm h2, Ne.symm h3, Ne.symm h5, Ne.symm h7, Ne.symm h11]
+  omega
 
-set_option maxHeartbeats 600000 in
-private theorem noCubicBound : ¬ OMA.S_oeis_a396949.conjecture := by
-  intro h
-  obtain ⟨C, hC⟩ := h.isBigO.bound
-  obtain ⟨N₀, hN₀⟩ := eventually_atTop.mp hC
-  let B := max C 1
-  have hB : 0 ≤ B := le_trans (by norm_num) (le_max_right _ _)
-  obtain ⟨m, hm⟩ := exists_nat_gt (B * 31 ^ 3 * 8 ^ 4)
-  obtain ⟨p, hpN, hp⟩ := Nat.exists_infinite_primes (max N₀ (max 12 m))
-  have hp₀ : N₀ ≤ p := (le_max_left _ _).trans hpN
-  have hp' : 11 < p := by
-    have h₁₂ : 12 ≤ p := (le_max_left _ _).trans ((le_max_right _ _).trans hpN)
+private lemma witness_injective {p : ℕ} (hp : p.Prime) (hp13 : 13 ≤ p) :
+    Function.Injective (witness p) := by
+  intro u v huv
+  have h2 : p ≠ 2 := by omega
+  have h3 : p ≠ 3 := by omega
+  have h5 : p ≠ 5 := by omega
+  have h7 : p ≠ 7 := by omega
+  have hu0 := congrArg (fun n : ℕ => n.factorization 2) huv
+  have hu1 := congrArg (fun n : ℕ => n.factorization 3) huv
+  have hu2 := congrArg (fun n : ℕ => n.factorization 5) huv
+  have hu3 := congrArg (fun n : ℕ => n.factorization 7) huv
+  simp [witness_factorization hp, factors, Finsupp.single_apply,
+    h2, h3, h5, h7, Ne.symm h2, Ne.symm h3, Ne.symm h5, Ne.symm h7] at hu0 hu1 hu2 hu3
+  funext i
+  apply Fin.ext
+  fin_cases i
+  · change (u 0 : ℕ) = (v 0 : ℕ)
     omega
-  have hm' : m ≤ p := (le_max_right _ _).trans ((le_max_right _ _).trans hpN)
-  have hpp : (0 : ℝ) < p := by exact_mod_cast hp.pos
-  have hb : p ≤ bound p := by
-    unfold bound
-    exact Nat.le_mul_of_pos_right _ (by positivity)
-  have hlog_nonneg : 0 ≤ Real.log (bound p : ℝ) :=
-    Real.log_nonneg (by exact_mod_cast hp.one_lt.le.trans hb)
-  have hcount : 0 ≤ (OMA.S_oeis_a396949.count (bound p) : ℝ) := Nat.cast_nonneg _
-  have hup : (OMA.S_oeis_a396949.count (bound p) : ℝ) ≤ C * Real.log (bound p : ℝ) ^ 3 := by
-    simpa only [Real.norm_eq_abs, abs_of_nonneg hcount, abs_of_nonneg (pow_nonneg hlog_nonneg 3)]
-      using hN₀ (bound p) (hp₀.trans hb)
-  have hup' : (OMA.S_oeis_a396949.count (bound p) : ℝ) ≤ B * (31 * (p : ℝ)) ^ 3 :=
-    hup.trans (mul_le_mul (le_max_left _ _)
-      (pow_le_pow_left₀ hlog_nonneg (boundLeLog hp') 3) (by positivity) hB)
-  have hdiv : (p : ℝ) / 8 ≤ ((p / 4 : ℕ) : ℝ) := by
-    apply (div_le_iff₀ (by norm_num : (0 : ℝ) < 8)).2
-    exact_mod_cast (show p ≤ (p / 4) * 8 by omega)
-  have hlo : ((p : ℝ) / 8) ^ 4 ≤ (OMA.S_oeis_a396949.count (bound p) : ℝ) :=
-    (pow_le_pow_left₀ (by positivity) hdiv 4).trans (by exact_mod_cast countLower hp hp')
-  have hscaled := mul_le_mul_of_nonneg_left (hlo.trans hup') (show 0 ≤ (8 : ℝ) ^ 4 by positivity)
-  have hpoly : (p : ℝ) * (p : ℝ) ^ 3 ≤ (B * 31 ^ 3 * 8 ^ 4) * (p : ℝ) ^ 3 := by
+  · change (u 1 : ℕ) = (v 1 : ℕ)
+    omega
+  · change (u 2 : ℕ) = (v 2 : ℕ)
+    omega
+  · change (u 3 : ℕ) = (v 3 : ℕ)
+    omega
+
+private lemma witness_le {p : ℕ} (u : Box p) :
+    witness p u ≤ p * 11 ^ (p + 21) := by
+  have hs := exponent_sum u
+  calc
+    witness p u ≤ 11 ^ ((u 0 : ℕ) + 1) * 11 ^ ((u 1 : ℕ) + 1) *
+        11 ^ ((u 2 : ℕ) + 1) * 11 ^ ((u 3 : ℕ) + 1) *
+        11 ^ lastExponent u * p := by
+      unfold witness
+      gcongr <;> norm_num
+    _ = p * 11 ^ (p + 21) := by
+      simp only [← pow_add]
+      rw [hs, mul_comm]
+
+private lemma box_count {p : ℕ} (hp : p.Prime) (hp13 : 13 ≤ p) :
+    (p / 4 + 1) ^ 4 ≤ count (p * 11 ^ (p + 21)) := by
+  classical
+  have hppos := hp.pos
+  have hsub : (Finset.univ.image (witness p)) ⊆
+      ((Finset.range (p * 11 ^ (p + 21) + 1)).filter fun n => 0 < n ∧ member n) := by
+    intro n hn
+    obtain ⟨u, _, rfl⟩ := Finset.mem_image.mp hn
+    apply Finset.mem_filter.mpr
+    refine ⟨Finset.mem_range.mpr (Nat.lt_succ_of_le (witness_le u)), ?_,
+      witness_member hp hp13 u⟩
+    unfold witness
+    positivity
+  have hc := Finset.card_le_card hsub
+  rw [Finset.card_image_of_injective _ (witness_injective hp hp13)] at hc
+  simpa [count, Fintype.card_fun] using hc
+
+private lemma log_bound {p : ℕ} (hp13 : 13 ≤ p) :
+    Real.log (p * 11 ^ (p + 21) : ℕ) ≤ 31 * (p : ℝ) := by
+  have hp0 : 0 < (p : ℝ) := by exact_mod_cast (show 0 < p by omega)
+  have hpR : (13 : ℝ) ≤ p := by exact_mod_cast hp13
+  have hlogp := Real.log_le_sub_one_of_pos hp0
+  have hlog11 : Real.log 11 ≤ 10 := by
+    convert (Real.log_le_sub_one_of_pos (by norm_num : (0 : ℝ) < 11)) using 1 <;>
+      norm_num
+  have hm : ((p : ℝ) + 21) * Real.log 11 ≤ ((p : ℝ) + 21) * 10 :=
+    mul_le_mul_of_nonneg_left hlog11 (by positivity)
+  rw [Nat.cast_mul, Nat.cast_pow, Real.log_mul (by positivity) (by positivity),
+    Real.log_pow]
+  push_cast
+  nlinarith
+
+end A396949Certificate
+
+set_option maxHeartbeats 800000 in
+theorem OMA.disproof : ¬ (type_of% @OMA.S_oeis_a396949.main) := by
+  intro htheta
+  change Asymptotics.IsTheta Filter.atTop (fun N : ℕ => (count N : ℝ))
+    (fun N : ℕ => (Real.log N) ^ 3) at htheta
+  obtain ⟨C, hC, hbound⟩ := htheta.isBigO.exists_nonneg
+  obtain ⟨N0, hN0⟩ := Filter.eventually_atTop.mp hbound.bound
+  obtain ⟨K, hK⟩ := exists_nat_gt (256 * C * 31 ^ 3)
+  obtain ⟨p, hlarge, hp⟩ := Nat.exists_infinite_primes (max (max N0 13) K)
+  have hpN0 : N0 ≤ p := le_trans (le_trans (le_max_left _ _) (le_max_left _ _)) hlarge
+  have hp13 : 13 ≤ p := le_trans (le_trans (le_max_right _ _) (le_max_left _ _)) hlarge
+  have hpK : K ≤ p := le_trans (le_max_right _ _) hlarge
+  have hpbig : 256 * C * 31 ^ 3 < (p : ℝ) :=
+    lt_of_lt_of_le hK (by exact_mod_cast hpK)
+  have hpR : 0 < (p : ℝ) := by exact_mod_cast hp.pos
+  let X : ℕ := p * 11 ^ (p + 21)
+  have hpX : p ≤ X := by
+    have hw : 0 < (11 : ℕ) ^ (p + 21) := by positivity
+    dsimp [X]
+    exact le_mul_of_one_le_right (Nat.zero_le p) (by omega)
+  have hupper : (count X : ℝ) ≤ C * (Real.log X) ^ 3 := by
+    have hb := hN0 X (hpN0.trans hpX)
+    have hn1 : ‖(count X : ℝ)‖ = (count X : ℝ) :=
+      Real.norm_of_nonneg (Nat.cast_nonneg _)
+    have hn2 : ‖(Real.log X) ^ 3‖ = (Real.log X) ^ 3 :=
+      Real.norm_of_nonneg (pow_nonneg (Real.log_natCast_nonneg X) _)
+    simpa only [hn1, hn2] using hb
+  have hbox : (((p / 4 + 1 : ℕ) : ℝ)) ^ 4 ≤ (count X : ℝ) := by
+    exact_mod_cast A396949Certificate.box_count hp hp13
+  have hpbox : (p : ℝ) ≤ 4 * ((p / 4 + 1 : ℕ) : ℝ) := by
+    exact_mod_cast (show p ≤ 4 * (p / 4 + 1) by omega)
+  have hlog : Real.log X ≤ 31 * (p : ℝ) := A396949Certificate.log_bound hp13
+  have hfinal : (p : ℝ) ^ 4 ≤ (256 * C * 31 ^ 3) * (p : ℝ) ^ 3 := by
     calc
-      _ = 8 ^ 4 * ((p : ℝ) / 8) ^ 4 := by ring
-      _ ≤ 8 ^ 4 * (B * (31 * (p : ℝ)) ^ 3) := hscaled
-      _ = _ := by ring
-  have hcon := le_of_mul_le_mul_right hpoly (pow_pos hpp 3)
-  exact (not_lt_of_ge hcon) (hm.trans_le (by exact_mod_cast hm'))
-
-end OMA.A396949
-
-theorem OMA.disproof : ¬ (type_of% @OMA.S_oeis_a396949.main) := OMA.A396949.noCubicBound
+      (p : ℝ) ^ 4 ≤ (4 * ((p / 4 + 1 : ℕ) : ℝ)) ^ 4 := by gcongr
+      _ = 256 * (((p / 4 + 1 : ℕ) : ℝ)) ^ 4 := by ring
+      _ ≤ 256 * (count X : ℝ) := mul_le_mul_of_nonneg_left hbox (by norm_num)
+      _ ≤ 256 * (C * (Real.log X) ^ 3) := mul_le_mul_of_nonneg_left hupper (by norm_num)
+      _ ≤ 256 * (C * (31 * (p : ℝ)) ^ 3) := by gcongr
+      _ = (256 * C * 31 ^ 3) * (p : ℝ) ^ 3 := by ring
+  have hcancel : (p : ℝ) ≤ 256 * C * 31 ^ 3 := by
+    apply le_of_mul_le_mul_right (a := (p : ℝ) ^ 3) ?_ (pow_pos hpR 3)
+    calc
+      (p : ℝ) * (p : ℝ) ^ 3 = (p : ℝ) ^ 4 := by ring
+      _ ≤ (256 * C * 31 ^ 3) * (p : ℝ) ^ 3 := hfinal
+  exact (not_le_of_gt hpbig) hcancel

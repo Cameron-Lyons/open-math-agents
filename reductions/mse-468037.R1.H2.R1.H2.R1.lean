@@ -1,5 +1,7 @@
 import OMAReductions.R_mse_468037_R1_H2_R1
 import Mathlib.NumberTheory.LegendreSymbol.Basic
+import Mathlib.NumberTheory.FactorisationProperties
+import Mathlib.Data.Nat.Squarefree
 
 /-!
 # Possible sources of 101 in a perfect divisor sum
@@ -7,24 +9,13 @@ import Mathlib.NumberTheory.LegendreSymbol.Basic
 Write an odd perfect number in Euler form N = q^k m². A factor 101 in σ(N) must come
 from a prime-power component. If it comes from q, its multiplicative order modulo 101
 divides 50. If it comes from a component of m², that order divides 25. The two
-hypotheses exclude exactly these possibilities. The small-prime lists impose no bound
-on the size of N or its prime factors.
+hypotheses exclude the remaining possibilities. We rule out the Euler prime 5 directly.
+It would force 3·11·101 to divide m and force 5³ to divide the Euler component.
+The resulting divisor 5³·3333² is abundant. The small-prime lists impose no bound on N.
 -/
 
 namespace OMA.R_mse_468037_R1_H2_R1_H2_R1
 open ArithmeticFunction
-
-/-- Exclude a contribution from the Euler prime with an admissible residue. -/
-def H1 : Prop := ∀ q k m : ℕ, q.Prime → q % 4 = 1 → k % 4 = 1 → q.Coprime m →
-    Odd (q ^ k * m ^ 2) → Nat.Perfect (q ^ k * m ^ 2) →
-    (q : ZMod 101) ^ 50 = 1 → (q < 101 → q ∈ ([5, 13, 17, 37, 97] : List ℕ)) →
-    ¬ 101 ∣ sigma 1 (q ^ k)
-
-/-- Exclude a contribution from a prime of the square part with an admissible residue. -/
-def H2 : Prop := ∀ q k m r : ℕ, q.Prime → q % 4 = 1 → k % 4 = 1 → q.Coprime m →
-    Odd (q ^ k * m ^ 2) → Nat.Perfect (q ^ k * m ^ 2) → r.Prime → r ∣ m →
-    (r : ZMod 101) ^ 25 = 1 → (r < 101 → r ∈ ([5, 19, 31, 37, 71, 79, 97] : List ℕ)) →
-    ¬ 101 ∣ sigma 1 (r ^ (2 * m.factorization r))
 
 private theorem source_order {r a : ℕ} (hr : r.Prime) (hs : 101 ∣ sigma 1 (r ^ a)) :
     orderOf (r : ZMod 101) ∣ 100 ∧ orderOf (r : ZMod 101) ∣ a + 1 := by
@@ -46,13 +37,94 @@ private theorem source_order {r a : ℕ} (hr : r.Prime) (hs : 101 ∣ sigma 1 (r
   rw [hz, zero_mul] at hgeom
   exact sub_eq_zero.mp hgeom.symm
 
+private theorem sum_blocks {n : ℕ} {x : ZMod n} {b : ℕ}
+    (block : ∑ i ∈ Finset.range b, x ^ i = 0) (t : ℕ) :
+    ∑ i ∈ Finset.range (b * t), x ^ i = 0 := by
+  induction t with
+  | zero => simp
+  | succ t ih =>
+    rw [Nat.mul_succ, Finset.sum_range_add, ih, zero_add]
+    simp_rw [pow_add]
+    rw [← Finset.mul_sum, block, mul_zero]
+
+private theorem order_eq_from_divisors {x : ZMod 101} {d : ℕ} (hd : 0 < d)
+    (hx : x ^ d = 1)
+    (hmin : ∀ j ∈ Finset.range d, j ∣ d → 0 < j → x ^ j ≠ 1) : orderOf x = d := by
+  have hdiv := orderOf_dvd_of_pow_eq_one hx
+  have hle := Nat.le_of_dvd hd hdiv
+  have hpos : 0 < orderOf x := Nat.pos_of_dvd_of_pos hdiv hd
+  by_contra hne
+  have hlt : orderOf x < d := by omega
+  exact hmin _ (Finset.mem_range.mpr hlt) hdiv hpos (pow_orderOf_eq_one x)
+
+private theorem abundant_forced_divisor : Nat.Abundant (5 ^ 3 * 3333 ^ 2) := by
+  apply Nat.abundant_iff_sum_divisors.mpr
+  rw [← sigma_one_apply]
+  rw [show (3333 : ℕ)^2 = 3^2 * (11^2 * 101^2) by decide]
+  rw [isMultiplicative_sigma.map_mul_of_coprime (by decide : (5^3).Coprime (3^2 * (11^2 * 101^2))),
+    isMultiplicative_sigma.map_mul_of_coprime (by decide : (3^2).Coprime (11^2 * 101^2)),
+    isMultiplicative_sigma.map_mul_of_coprime (by decide : (11^2).Coprime (101^2)),
+    sigma_one_apply_prime_pow (by decide : Nat.Prime 5),
+    sigma_one_apply_prime_pow (by decide : Nat.Prime 3),
+    sigma_one_apply_prime_pow (by decide : Nat.Prime 11),
+    sigma_one_apply_prime_pow (by decide : Nat.Prime 101)]
+  decide
+
+/-- The Euler prime 5 cannot supply a factor 101: a divisor forced by its component
+would already be abundant. This permits 5 dividing a square component. -/
+private theorem five_not_euler_source {k m : ℕ} (hk : k % 4 = 1) (hcop : Nat.Coprime 5 m)
+    (hn : Nat.Perfect (5 ^ k * m ^ 2)) : ¬ 101 ∣ sigma 1 (5 ^ k) := by
+  intro hs
+  have horder : orderOf ((5 : ℕ) : ZMod 101) = 25 :=
+    order_eq_from_divisors (by decide) (by decide +kernel) (by decide +kernel)
+  have hlen := (source_order (by decide : Nat.Prime 5) hs).2
+  rw [horder] at hlen
+  have hk50 : 50 ∣ k + 1 := by omega
+  have hforced : 3333 ∣ sigma 1 (5 ^ k) := by
+    apply (ZMod.natCast_eq_zero_iff _ 3333).mp
+    rw [sigma_one_apply_prime_pow (by decide : Nat.Prime 5), Nat.cast_sum]
+    simp only [Nat.cast_pow]
+    obtain ⟨t, ht⟩ := hk50
+    rw [ht]
+    exact sum_blocks (by decide +kernel) t
+  have hprod : sigma 1 (5 ^ k) * sigma 1 (m ^ 2) = 2 * (5 ^ k * m ^ 2) := by
+    rw [← isMultiplicative_sigma.map_mul_of_coprime ((hcop.pow_left k).pow_right 2), sigma_one_apply]
+    exact (Nat.perfect_iff_sum_divisors_eq_two_mul hn.2).mp hn
+  have hdiv : 3333 ∣ 2 * (5 ^ k * m ^ 2) :=
+    hprod ▸ hforced.trans (dvd_mul_right _ _)
+  have hm2 := ((by decide : Nat.Coprime 3333 5).pow_right k).dvd_of_dvd_mul_left
+    ((by decide : Nat.Coprime 3333 2).dvd_of_dvd_mul_left hdiv)
+  have hsfree : Squarefree (3333 : ℕ) := by
+    rw [show (3333 : ℕ) = 3 * (11 * 101) by decide,
+      Nat.squarefree_mul (by decide : Nat.Coprime 3 (11 * 101)),
+      Nat.squarefree_mul (by decide : Nat.Coprime 11 101)]
+    exact ⟨(by decide : Nat.Prime 3).prime.squarefree,
+      (by decide : Nat.Prime 11).prime.squarefree, (by decide : Nat.Prime 101).prime.squarefree⟩
+  have hm := (hsfree.dvd_pow_iff_dvd (by decide : 2 ≠ 0)).mp hm2
+  have hd : 5 ^ 3 * 3333 ^ 2 ∣ 5 ^ k * m ^ 2 :=
+    Nat.mul_dvd_mul (pow_dvd_pow 5 (by omega)) (pow_dvd_pow_of_dvd hm 2)
+  exact ((Nat.perfect_iff_not_abundant_and_not_deficient hn.2.ne).mp hn).1
+    (abundant_forced_divisor.of_dvd hd hn.2.ne')
+
 set_option maxRecDepth 8192 in
-private theorem euler_candidates : ∀ s ∈ Finset.range 101, s.Prime → s % 4 = 1 →
-    (s : ZMod 101)^50 = 1 → s ∈ ([5, 13, 17, 37, 97] : List ℕ) := by decide +kernel
+private theorem euler_candidates : ∀ s ∈ Finset.range 101, s.Prime → s % 4 = 1 → s ≠ 5 →
+    (s : ZMod 101)^50 = 1 → s ∈ ([13, 17, 37, 97] : List ℕ) := by decide +kernel
 
 set_option maxRecDepth 8192 in
 private theorem square_candidates : ∀ s ∈ Finset.range 101, s.Prime →
     (s : ZMod 101)^25 = 1 → s ∈ ([5, 19, 31, 37, 71, 79, 97] : List ℕ) := by decide +kernel
+
+/-- Exclude a contribution from the Euler prime with an admissible residue. -/
+def H1 : Prop := ∀ q k m : ℕ, q.Prime → q % 4 = 1 → k % 4 = 1 → q.Coprime m →
+    Odd (q ^ k * m ^ 2) → Nat.Perfect (q ^ k * m ^ 2) →
+    (q : ZMod 101) ^ 50 = 1 → (q < 101 → q ∈ ([13, 17, 37, 97] : List ℕ)) →
+    ¬ 101 ∣ sigma 1 (q ^ k)
+
+/-- Exclude a contribution from a prime of the square part with an admissible residue. -/
+def H2 : Prop := ∀ q k m r : ℕ, q.Prime → q % 4 = 1 → k % 4 = 1 → q.Coprime m →
+    Odd (q ^ k * m ^ 2) → Nat.Perfect (q ^ k * m ^ 2) → r.Prime → r ∣ m →
+    (r : ZMod 101) ^ 25 = 1 → (r < 101 → r ∈ ([5, 19, 31, 37, 71, 79, 97] : List ℕ)) →
+    ¬ 101 ∣ sigma 1 (r ^ (2 * m.factorization r))
 
 theorem main : H1 → H2 → OMA.R_mse_468037_R1_H2_R1.H2 := by
   intro hEuler hSquare N q k m ho hN hq hq4 hk4 hqm hform hd _
@@ -84,8 +156,11 @@ theorem main : H1 → H2 → OMA.R_mse_468037_R1_H2_R1.H2 := by
       omega
     have tab : ∀ d ∈ Finset.range 101, d ∣ 100 → ¬ 4 ∣ d → d ∣ 50 := by decide
     have h50 := orderOf_dvd_iff_pow_eq_one.mp (tab _ hb h100 h4)
+    have hnot5 : q ≠ 5 := by
+      rintro rfl
+      exact five_not_euler_source hk4 hqm (hform ▸ hN) hsource
     exact hEuler q k m hq hq4 hk4 hqm (hform ▸ ho) (hform ▸ hN) h50
-      (fun h => euler_candidates _ (Finset.mem_range.mpr h) hq hq4 h50) hsource
+      (fun h => euler_candidates _ (Finset.mem_range.mpr h) hq hq4 hnot5 h50) hsource
   · have hqzero := Nat.factorization_eq_zero_of_not_dvd
         (mt (Nat.prime_dvd_prime_iff_eq hr hq).mp heq)
     have hexact : N.factorization r = 2 * m.factorization r := by

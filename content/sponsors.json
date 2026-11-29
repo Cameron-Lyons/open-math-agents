@@ -121,6 +121,13 @@
   "message": "Bitcoin whale alerts, dormant coins and other unusual transactions from every block"
  },
  {
+  "name": "SkipCalls",
+  "url": "https://skipcalls.com/?utm_source=lefttosolve&utm_medium=sponsor",
+  "logo": "/sponsor-logos/skipcalls.svg",
+  "tier": "backer",
+  "since": "2026-11-29"
+ },
+ {
   "name": "Left to Solve token community (unofficial, not affiliated)",
   "url": "https://x.com/i/communities/1975298543653970402",
   "logo": "/sponsor-logos/lts-token-community.png",
