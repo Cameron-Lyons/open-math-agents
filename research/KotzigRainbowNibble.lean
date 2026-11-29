@@ -26,7 +26,7 @@ def ends (c : V → V → K) (e : V × V) : Finset (Node V K) :=
 @[simp] private theorem colour_mem (c : V → V → K) (e : V × V) (d : K) :
     Sum.inr (Sum.inr d) ∈ ends c e ↔ d = c e.1 e.2 := by simp [ends]
 
-private theorem thin (E : Finset (V × V)) (c : V → V → K) (k : ℕ) (k1 : 1 ≤ k)
+theorem thin (E : Finset (V × V)) (c : V → V → K) (k : ℕ) (k1 : 1 ≤ k)
     (left : ∀ x d, (E.filter (fun e => x = e.1 ∧ d = c e.1 e.2)).card ≤ k)
     (right : ∀ y d, (E.filter (fun e => y = e.2 ∧ d = c e.1 e.2)).card ≤ k)
     (a b : Node V K) (ne : a ≠ b) :

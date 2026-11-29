@@ -23,7 +23,7 @@ def Regularized {n : ℕ} (hn : 0 < n) (Z : Finset (Host n)) (D : Finset (Fin n)
       (∀ d, (E.filter (fun e => d = nd n hn e.1 e.2)).card ≤ ⌈(p+γ)*N⌉₊) ∧
       (∀ x ∈ S, ⌊(p-γ)*N⌋₊ ≤ (E.filter (fun e => x = e.1)).card)
 
-private theorem local_bounds {n : ℕ} (hn : 0 < n) (U Z : Finset (Host n)) (dis : Disjoint U Z)
+theorem local_bounds {n : ℕ} (hn : 0 < n) (U Z : Finset (Host n)) (dis : Disjoint U Z)
     (E : Finset (Host n × Host n)) (sub : E ⊆ U ×ˢ Z) :
     (∀ x d, (E.filter (fun e => x = e.1 ∧ d = nd n hn e.1 e.2)).card ≤ 2) ∧
     (∀ y d, (E.filter (fun e => y = e.2 ∧ d = nd n hn e.1 e.2)).card ≤ 2) := by

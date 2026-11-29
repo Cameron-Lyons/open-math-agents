@@ -71,7 +71,7 @@ private theorem norm_one {G : Type*} [Fintype G] [DecidableEq G] (p : ℝ) :
     (∑ w : G → Bool, weight (fun _ => p) w) = 1 := by
   simpa [weight,bitMass] using bit_cylinders (A:=G) p (∅ : Finset G)
 
-private theorem centred_prod {G : Type*} [Fintype G] [DecidableEq G] (p : ℝ) (S : Finset G) (ne : S.Nonempty) :
+theorem centred_prod {G : Type*} [Fintype G] [DecidableEq G] (p : ℝ) (S : Finset G) (ne : S.Nonempty) :
     (∑ w : G → Bool, weight (fun _ => p) w * ∏ i ∈ S, centred p (w i)) = 0 := by
   classical
   let factor (i : G) (b : Bool) := (if b then p else 1-p) *
@@ -85,7 +85,7 @@ private theorem centred_prod {G : Type*} [Fintype G] [DecidableEq G] (p : ℝ) (
   obtain ⟨i,hi⟩ := ne
   exact prod_eq_zero (mem_univ i) (by simp [factor,hi,centred]; ring)
 
-private theorem centre_abs (p : ℝ) (p0 : 0 ≤ p) (p1 : p ≤ 1) (b : Bool) : |centred p b| ≤ 1 := by
+theorem centre_abs (p : ℝ) (p0 : 0 ≤ p) (p1 : p ≤ 1) (b : Bool) : |centred p b| ≤ 1 := by
   cases b <;> simp [centred,abs_le] <;> constructor <;> linarith
 
 private theorem collision (x d y : G) (nd : d ≠ 0) (notNear : y ∉ ({x,x+d,x-d} : Finset G)) (p : ℝ) :

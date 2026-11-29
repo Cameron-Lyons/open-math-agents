@@ -272,7 +272,7 @@ theorem robust_signed_matching {ι : Type*} [Fintype ι] {n : ℕ}
     apply signs_unique (signed_difference (pick i).1) (signed_difference (pick j).1)
     simpa only [neg_sub] using he
 
-private theorem midpoint_injective {n : ℕ} {a b : Fin (2*n+1)} (h : a+a = b+b) : a = b := by
+theorem midpoint_injective {n : ℕ} {a b : Fin (2*n+1)} (h : a+a = b+b) : a = b := by
   have hh := congrArg Fin.val h
   simp only [Fin.val_add] at hh
   have mod : 2*a.val ≡ 2*b.val [MOD 2*n+1] := by simpa [Nat.ModEq, two_mul] using hh
