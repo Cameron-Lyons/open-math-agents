@@ -234,7 +234,7 @@ private theorem bool_disjoint {A : Type*} [DecidableEq A] (P Q : Finset A) (d : 
       Pairwise (fun i j : Bool => Disjoint (if i then P else Q) (if j then P else Q)) := by
     intro i j ne; cases i <;> cases j <;> simp_all [disjoint_comm]
 
-private theorem glue_two (colour : V → V → K) {M₁ M₂ : Finset (V × V)} {S₁ S₂ T₁ T₂ : Finset V}
+theorem glue_two (colour : V → V → K) {M₁ M₂ : Finset (V × V)} {S₁ S₂ T₁ T₂ : Finset V}
     {C₁ C₂ : Finset K} (a : Covers colour M₁ S₁ T₁ C₁) (b : Covers colour M₂ S₂ T₂ C₂)
     (ds : Disjoint S₁ S₂) (dt : Disjoint T₁ T₂) (dc : Disjoint C₁ C₂) :
     Covers colour (M₁ ∪ M₂) (S₁ ∪ S₂) (T₁ ∪ T₂) (C₁ ∪ C₂) := by
