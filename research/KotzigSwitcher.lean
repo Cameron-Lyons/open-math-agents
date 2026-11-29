@@ -22,7 +22,7 @@ private theorem footprint_bound {V A : Type*} [DecidableEq V] {t b : ℕ}
   simpa using (Finset.sum_le_sum (s:=univ) (g:=fun _ : Fin t => b) (fun i _ => small i))
 
 /-- Choose gadgets one at a time while reserving separate vertex and colour budgets. -/
-private theorem pack {V K A : Type*} [DecidableEq V] [DecidableEq K]
+theorem pack {V K A : Type*} [DecidableEq V] [DecidableEq K]
     (vf : A → Finset V) (cf : A → Finset K) (v c t : ℕ) (good : Fin t → A → Prop)
     (next : ∀ i : Fin t, ∀ X : Finset V, ∀ D : Finset K, X.card ≤ i.val*v → D.card ≤ i.val*c →
       ∃ a, good i a ∧ (vf a).card ≤ v ∧ (cf a).card ≤ c ∧ Disjoint (vf a) X ∧ Disjoint (cf a) D) :

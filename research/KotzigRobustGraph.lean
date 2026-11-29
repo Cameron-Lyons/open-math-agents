@@ -53,7 +53,7 @@ private def source {h : ℕ} (q : Bool) : Base h ↪ Left h :=
   if q then ⟨fun i => (i.1.succ,i.2),fun _ _ e => Prod.ext (Fin.succ_inj.mp (congrArg Prod.fst e)) (congrArg (fun v : Left h => v.2) e)⟩
   else ⟨fun i => (i.1.castSucc,i.2),fun _ _ e => Prod.ext (Fin.castSucc_inj.mp (congrArg Prod.fst e)) (congrArg (fun v : Left h => v.2) e)⟩
 
-private def target {h : ℕ} (q : Bool) : Base h ↪ Right h :=
+def target {h : ℕ} (q : Bool) : Base h ↪ Right h :=
   ⟨fun i => (q,i),fun _ _ e => congrArg Prod.snd e⟩
 
 private def graph {h : ℕ} (σ : Sample (Base h)) (x : Left h) (y : Right h) : Prop :=
