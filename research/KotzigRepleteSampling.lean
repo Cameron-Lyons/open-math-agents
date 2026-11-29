@@ -37,6 +37,15 @@ private theorem bounded {m : ℕ} (a : Fin m → ℕ) (cap : ∀ i, a i ≤ 4) :
     rw [agree j ne,sub_self]
   · simp
 
+/-- Quantitative tail for a weighted sample at arbitrary finite size. This
+also applies when the deviation and sampling rate depend on the host size. -/
+theorem weighted_tail {m : ℕ} (a : Fin m → ℕ) (cap : ∀ i, a i ≤ 4)
+    (p t x : ℝ) (p0 : 0 ≤ p) (p1 : p ≤ 1) (t0 : 0 ≤ t) (t4 : t*4 ≤ 1) :
+    prob (bitMass p) (fun w => x ≤ |((∑ i ∈ bitSet w, a i : ℕ) : ℝ)-p*(∑ i, a i : ℕ)|)
+      ≤ 2*Real.exp (m*(t*4)^2-t*x) := by
+  simpa [expectation,score,bitSet,sum_filter] using
+    (tail p 4 t x p0 p1 (by norm_num) t0 t4 _ (bounded a cap))
+
 /-- Simultaneously approximate n+1 counts with individual vertex weights at most
 four. The weights can be chosen afresh for each input after all reservoirs are known. -/
 theorem sample (p δ : ℝ) (p0 : 0 ≤ p) (p1 : p ≤ 1) (δ0 : 0 < δ) :
