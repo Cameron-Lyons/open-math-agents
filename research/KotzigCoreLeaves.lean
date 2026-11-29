@@ -39,11 +39,12 @@ private theorem assign (c : V → V → K) (anchor : L ↪ V) (T : Finset V) (G 
     exact anchor.injective (congrArg Prod.fst (h.colour_inj (hf k) (hf l) eq))
 
 /-- Attach all deleted leaves at once, using only new targets and colours. -/
-theorem extend (c : V → V → K) (sym : ∀ u v, c u v = c v u) (f : I ↪ V) (parent : L ↪ I)
+theorem extend_with_resources (c : V → V → K) (sym : ∀ u v, c u v = c v u) (f : I ↪ V) (parent : L ↪ I)
     (R : I → I → Prop) (old : Rainbow c f R) (T : Finset V) (G : Finset K)
     (freshV : Disjoint (univ.image f) T) (freshC : ∀ i j, R i j → c (f i) (f j) ∉ G)
     {M : Finset (V × V)} (h : Covers c M (univ.image (parent.trans f)) T G) :
-    ∃ g : I ⊕ L ↪ V, (∀ i, g (.inl i) = f i) ∧ Rainbow c g (Attached R parent) := by
+    ∃ g : I ⊕ L ↪ V, (∀ i, g (.inl i) = f i) ∧ Rainbow c g (Attached R parent) ∧
+      (∀ l, g (.inr l) ∈ T) ∧ (∀ l, c (g (.inl (parent l))) (g (.inr l)) ∈ G) := by
   obtain ⟨l,position,col,inj⟩ := assign c (parent.trans f) T G h
   have sep (i : I) (j : L) : f i ≠ l j := fun e =>
     disjoint_left.mp freshV (mem_image_of_mem _ (mem_univ i)) (e ▸ position j)
@@ -60,7 +61,7 @@ theorem extend (c : V → V → K) (sym : ∀ u v, c u v = c v u) (f : I ↪ V) 
       | inr j => exact congrArg Sum.inr (l.injective eq)⟩
   have mixed {i j : I} (r : R i j) (k : L) : c (f i) (f j) ≠ c (f (parent k)) (l k) :=
     fun eq => freshC i j r (eq ▸ col k)
-  refine ⟨g,fun _ => rfl,?_⟩
+  refine ⟨g,fun _ => rfl,?_,position,col⟩
   intro u v x y uv xy eq
   cases uv with
   | core r =>
@@ -79,6 +80,15 @@ theorem extend (c : V → V → K) (sym : ∀ u v, c u v = c v u) (f : I ↪ V) 
     | core s => exact (mixed s i (eq.symm.trans (sym (l i) _))).elim
     | leaf j => have same := inj ((sym _ (l i)).trans eq); subst j; simp
     | reverse j => have same := inj (((sym _ (l i)).trans eq).trans (sym (l j) _)); subst j; simp
+
+/-- Attach all deleted leaves at once, using only new targets and colours. -/
+theorem extend (c : V → V → K) (sym : ∀ u v, c u v = c v u) (f : I ↪ V) (parent : L ↪ I)
+    (R : I → I → Prop) (old : Rainbow c f R) (T : Finset V) (G : Finset K)
+    (freshV : Disjoint (univ.image f) T) (freshC : ∀ i j, R i j → c (f i) (f j) ∉ G)
+    {M : Finset (V × V)} (h : Covers c M (univ.image (parent.trans f)) T G) :
+    ∃ g : I ⊕ L ↪ V, (∀ i, g (.inl i) = f i) ∧ Rainbow c g (Attached R parent) := by
+  obtain ⟨g,fixed,rainbow,_,_⟩ := extend_with_resources c sym f parent R old T G freshV freshC h
+  exact ⟨g,fixed,rainbow⟩
 
 /-- Either orientation of a cyclic difference determines the same ND colour. -/
 theorem colour_of_difference {n : ℕ} (hn : 0 < n) {u v x y : Host n} (uv : u ≠ v) (xy : x ≠ y)
