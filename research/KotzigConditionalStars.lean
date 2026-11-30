@@ -8,7 +8,7 @@ open Filter Finset KotzigCyclicPrescribed KotzigReservoir KotzigCoupling KotzigF
 def Dense {n : ℕ} (γ : ℝ) (x : Host n → Bool) (y : Fin n → Bool) : Prop :=
   (1-γ)*(2*n) ≤ (((univ \ bitSet x).card):ℝ) ∧ (1-γ)*n ≤ (((univ \ bitSet y).card):ℝ)
 
-private theorem used_law {Ω Z A : Type*} [Fintype Ω] [Fintype Z] [Fintype A] [DecidableEq A]
+theorem used_law {Ω Z A : Type*} [Fintype Ω] [Fintype Z] [Fintype A] [DecidableEq A]
     (ρ : Ω → ℝ) (σ : Z → ℝ) (X : Ω → A → Bool) (U : Ω → Z → A → Bool) (γ r : ℝ)
     (xl : HasLaw ρ X (fun _ => γ)) (ul : ∀ w, HasLaw σ (U w) (fun _ => r)) :
     HasLaw (joint ρ σ) (fun w => used (X w.1) (U w.1 w.2)) (fun _ => 1-(1-γ)*r) := by
