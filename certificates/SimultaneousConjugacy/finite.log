@@ -1,0 +1,13 @@
+n=1, d=2, classes=1, rooted component lists=1
+n=2, d=2, classes=4, rooted component lists=4
+n=3, d=2, classes=11, rooted component lists=20
+n=4, d=2, classes=43, rooted component lists=116
+n=5, d=2, classes=161, rooted component lists=760
+n=6, d=2, classes=901, rooted component lists=5560
+n=1, d=3, classes=1, rooted component lists=1
+n=2, d=3, classes=8, rooted component lists=8
+n=3, d=3, classes=49, rooted component lists=112
+n=4, d=3, classes=681, rooted component lists=2408
+n=1, d=4, classes=1, rooted component lists=1
+n=2, d=4, classes=16, rooted component lists=16
+n=3, d=4, classes=251, rooted component lists=656
