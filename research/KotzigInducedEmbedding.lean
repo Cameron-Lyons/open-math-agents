@@ -29,7 +29,7 @@ theorem matching {A : Type*} [DecidableEq A] (G : SimpleGraph A) (S Q : Finset A
     (pos : ∀ a, f a ∈ V₀) (palette : ∀ a b, G.Adj a.val b.val → nd n hn (f a) (f b) ∈ C₀)
     (freshV : Disjoint V₀ V) (freshC : Disjoint C₀ D) (ready : Perfect hn V D Q.card) :
     ∃ g : S ↪ Host n,
-      (∀ a : (S \ Q : Finset A), g ⟨a.val,(mem_sdiff.mp a.property).1⟩=f a) ∧
+      (∀ a : (S \ Q : Finset A), ∀ ha : a.val ∈ S, g ⟨a.val,ha⟩=f a) ∧
       Rainbow (nd n hn) g (fun a b => G.Adj a.val b.val) ∧
       (∀ a, g a ∈ V₀ ∪ V) ∧
       ∀ a b, G.Adj a.val b.val → nd n hn (g a) (g b) ∈ C₀ ∪ D := by
@@ -57,8 +57,8 @@ theorem matching {A : Type*} [DecidableEq A] (G : SimpleGraph A) (S Q : Finset A
     transport e h (nd n hn) (Attached (fun a b => G.Adj a.val b.val) parent)
       (fun a b : S => G.Adj a.val b.val) adj rain
   refine ⟨g,?_,transferred,?_,?_⟩
-  · intro a
-    have same : e (.inl a)=⟨a.val,(mem_sdiff.mp a.property).1⟩ := Subtype.ext (left a)
+  · intro a ha
+    have same : e (.inl a)=⟨a.val,ha⟩ := Subtype.ext (left a)
     rw [← same,mapped,base]
   · intro a
     obtain ⟨z,rfl⟩ := e.surjective a
