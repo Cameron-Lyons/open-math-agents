@@ -48,7 +48,8 @@ theorem extend {n m : ℕ} (hn : 0 < n) {I : Type*} (f : I ↪ Host n) (R : I �
   obtain ⟨P,ok,sep⟩ := connect hn (bitSet w) k m ready budget (fun i => f (u i)) (fun i => f (v i))
     (fun i => f.injective.ne (ne i))
   let inn (z : Fin m × Bool) := internal (P z.1) z.2
-  have imem (z) : inn z ∈ inner (P z.1) := by cases z with | mk i b => cases b <;> simp [inn,inner,internal]
+  have imem (z) : inn z ∈ KotzigShortPathPack.inner (P z.1) := by
+    cases z with | mk i b => cases b <;> simp [inn,KotzigShortPathPack.inner,internal]
   have istay z : inn z ∈ verts w := mem_filter.mpr ⟨mem_univ _,(mem_filter.mp ((ok z.1).2.2.2.1 (inr_mem_disjSum.mpr (imem z)))).2⟩
   have iinj : Function.Injective inn := by
     rintro ⟨i,b⟩ ⟨j,t⟩ eq

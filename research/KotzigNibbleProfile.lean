@@ -1,4 +1,5 @@
 import research.KotzigNibbleScaling
+import research.KotzigNibbleTime
 
 /-! # Existence of an arbitrarily accurate finite nibble schedule -/
 namespace KotzigNibbleProfile
@@ -6,25 +7,12 @@ open Filter KotzigNibbleIteration KotzigNibbleSchedule KotzigNibbleScaling Finse
 
 private theorem time_scale (ε : ℝ) (ep : 0 < ε) :
     ∃ (m : ℕ) (δ : ℝ), 0 < δ ∧ (Real.exp (-δ))^m+32*m*δ^2 < ε := by
-  obtain ⟨K,large⟩ := exists_nat_gt (2/ε)
-  obtain ⟨L,fine⟩ := exists_nat_gt (1+64*(K:ℝ)/ε)
-  have L0 : 0 < (L:ℝ) := by
-    have : 0 ≤ 64*(K:ℝ)/ε := by positivity
-    linarith
-  have decay : Real.exp (-(K:ℝ)) < ε/2 := by
-    rw [Real.exp_neg,inv_eq_one_div,div_lt_iff₀ (Real.exp_pos _)]
-    have kj := (div_lt_iff₀ ep).mp large
-    nlinarith [mul_le_mul_of_nonneg_left (Real.add_one_le_exp (K:ℝ)) ep.le]
-  have small : 32*(K:ℝ)/L < ε/2 := by
-    apply (div_lt_iff₀ L0).mpr
-    have := (div_lt_iff₀ ep).mp (show 64*(K:ℝ)/ε < L by linarith)
-    linarith
-  refine ⟨K*L,1/L,by positivity,?_⟩
-  rw [← Real.exp_nat_mul]
-  push_cast
-  have eq : (K:ℝ)*L*(-(1/(L:ℝ))) = -K := by field_simp
-  have eq' : 32*((K:ℝ)*L)*(1/(L:ℝ))^2 = 32*K/L := by field_simp
-  rw [eq,eq']; linarith
+  let e := min ε 1
+  have e0 : 0 < e := lt_min ep (by norm_num)
+  obtain ⟨m,δ,δ0,_,stop,_,_,_⟩ := KotzigNibbleTime.controlled e e0 (min_le_right ..)
+  refine ⟨m,δ,δ0,lt_of_le_of_lt stop ?_⟩
+  have bound : e ≤ ε := min_le_left ..
+  linarith
 
 /-- For fixed positive degree density and any loss tolerance, sufficiently
 regular dense three-graphs admit a schedule with total loss at most εN. -/
