@@ -9,7 +9,7 @@ namespace KotzigPrescribedSmallTree
 open Finset Filter KotzigReservoir KotzigCoupling KotzigFinishingLaw KotzigCyclicPrescribed
   KotzigExactRequest KotzigSmallCore KotzigSmallTreeLaw
 
-private theorem support_congr {Ω : Type*} [Fintype Ω] (ρ : Ω → ℝ) (E F : Ω → Prop)
+theorem support_congr {Ω : Type*} [Fintype Ω] (ρ : Ω → ℝ) (E F : Ω → Prop)
     (eq : ∀ w, ρ w ≠ 0 → (E w ↔ F w)) : prob ρ E = prob ρ F := by
   classical
   unfold prob; apply sum_congr rfl

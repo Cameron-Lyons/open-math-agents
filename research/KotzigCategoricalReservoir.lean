@@ -13,7 +13,7 @@ variable {A B J Ω : Type*} [Fintype A] [DecidableEq A] [Fintype B] [DecidableEq
 noncomputable def productMass (r : A → B → ℝ) (f : A → B) := ∏ a, r a (f a)
 
 omit [DecidableEq B] in
-private theorem unary (r : A → B → ℝ) (fn : A → B → Bool) (p : A → ℝ)
+theorem unary (r : A → B → ℝ) (fn : A → B → Bool) (p : A → ℝ)
     (sum : ∀ a b, (∑ x : B, if fn a x = b then r a x else 0) = if b then p a else 1-p a) :
     HasLaw (productMass r) (fun f i => fn i (f i)) p := by
   classical
