@@ -12,7 +12,7 @@ def Ready {n l : ℕ} (hn : 0 < n) (V : Finset (Host n)) (D : Finset (Fin n)) (c
     (∀ i, T i ⊆ V) ∧ (∀ i, G i ⊆ D) ∧ Pairwise (fun i j => Disjoint (T i) (T j)) ∧
     Pairwise (fun i j => Disjoint (G i) (G j)) ∧ ∀ i, Perfect hn (T i) (G i) (cap i)
 
-private theorem any_bound {Ω J : Type*} [Fintype Ω] [Fintype J] (ρ : Ω → ℝ)
+theorem any_bound {Ω J : Type*} [Fintype Ω] [Fintype J] (ρ : Ω → ℝ)
     (nn : ∀ w, 0 ≤ ρ w) (E : J → Ω → Prop) :
     prob ρ (fun w => ∃ j, E j w) ≤ ∑ j, prob ρ (E j) := by
   classical
@@ -24,7 +24,7 @@ private theorem any_bound {Ω J : Type*} [Fintype Ω] [Fintype J] (ρ : Ω → �
       (fun i _ => by split <;> simp [nn]) (mem_univ j)))
   · simp_all
 
-private theorem collect {A J : Type*} [DecidableEq A] (X Y : Finset A) (xy : Disjoint X Y)
+theorem collect {A J : Type*} [DecidableEq A] (X Y : Finset A) (xy : Disjoint X Y)
     (S T : J → Finset A) (sx : ∀ i, S i ⊆ X) (ty : ∀ i, T i ⊆ Y)
     (ss : Pairwise (fun i j => Disjoint (S i) (S j))) (tt : Pairwise (fun i j => Disjoint (T i) (T j))) :
     Pairwise (fun i j => Disjoint (S i ∪ T i) (S j ∪ T j)) := by
@@ -32,9 +32,9 @@ private theorem collect {A J : Type*} [DecidableEq A] (X Y : Finset A) (xy : Dis
   exact disjoint_union_left.mpr ⟨disjoint_union_right.mpr ⟨ss neq,xy.mono (sx i) (ty j)⟩,
     disjoint_union_right.mpr ⟨xy.symm.mono (ty i) (sx j),tt neq⟩⟩
 
-private theorem in_v {n : ℕ} (w : Field n) (x : Host n) : Sum.inr x ∈ bitSet w ↔ x ∈ verts w := by
+theorem in_v {n : ℕ} (w : Field n) (x : Host n) : Sum.inr x ∈ bitSet w ↔ x ∈ verts w := by
   simp [verts,bitSet]
-private theorem in_c {n : ℕ} (w : Field n) (x : Fin n) : Sum.inl x ∈ bitSet w ↔ x ∈ rainbowPool w := by
+theorem in_c {n : ℕ} (w : Field n) (x : Fin n) : Sum.inl x ∈ bitSet w ↔ x ∈ rainbowPool w := by
   simp [rainbowPool,bitSet]
 
 /-- Fixed layer count and reserve density. The layer sizes can vary with n

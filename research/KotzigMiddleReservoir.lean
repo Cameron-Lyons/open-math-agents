@@ -9,7 +9,7 @@ namespace KotzigMiddleReservoir
 open Finset Filter KotzigReservoir KotzigCyclicPrescribed KotzigShiftEnergy KotzigReservoirCounts
 open KotzigCyclicRegularity KotzigRegularizedPair KotzigRegularizedMatching KotzigFinishingLaw
 
-private theorem size_of_regular {n : ℕ} (w : Host n → Bool) (p κ τ : ℝ)
+theorem size_of_regular {n : ℕ} (w : Host n → Bool) (p κ τ : ℝ)
     (p0 : 0 ≤ p) (p1 : p ≤ 1) (κ0 : 0 ≤ κ) (τ0 : 0 < τ) (good : Regular id p κ w) (h : ℕ)
     (bound : ((2*n+1:ℕ):ℝ)*((2*n+1:ℕ)+κ*((2*n+1:ℕ):ℝ)^2) ≤ h*τ^2) (small : h < 2*n+1) :
     |((bitSet w).card:ℝ)-p*(2*n+1)| < τ := by

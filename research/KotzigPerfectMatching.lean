@@ -26,14 +26,14 @@ theorem finish {n : ℕ} (hn : 0 < n) (V W : Finset (Host n)) (D B : Finset (Fin
   have eq : S ∪ (U \ S) = U := by ext; simp; grind
   exact ⟨_,_,union_subset_union gd fb,{joint with sources := joint.sources.trans eq}⟩
 
-private theorem zero_middle {n : ℕ} (hn : 0 < n) (V : Finset (Host n)) (D : Finset (Fin n)) (b : ℕ) :
+theorem zero_middle {n : ℕ} (hn : 0 < n) (V : Finset (Host n)) (D : Finset (Fin n)) (b : ℕ) :
     middle hn V D 0 b := by
   intro X _ h
   have x : X=∅ := card_eq_zero.mp (by omega)
   subst X
   exact ⟨∅,∅,∅,by simp,by simp,by simp,by constructor <;> simp⟩
 
-private theorem enlarge {n : ℕ} (hn : 0 < n) {V W : Finset (Host n)} {D B : Finset (Fin n)} {q b : ℕ}
+theorem enlarge {n : ℕ} (hn : 0 < n) {V W : Finset (Host n)} {D B : Finset (Fin n)} {q b : ℕ}
     (v : V ⊆ W) (c : D ⊆ B) (near : middle hn V D q b) : middle hn W B q b := by
   intro X clean size
   obtain ⟨S,G,M,sub,pal,miss,h⟩ := near X (clean.mono_right v) size
