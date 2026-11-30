@@ -48,7 +48,7 @@ theorem tail_zero : tail 0 = ↗vonMangoldt := by
   · have z := vonMangoldt_eq_zero_iff.mpr h
     simp only [tail,z,Complex.ofReal_zero,ite_self]
 
-private theorem as_prime_sum (J : ℕ) (s : ℂ) :
+theorem as_prime_sum (J : ℕ) (s : ℂ) :
     LSeries (layer J) s = ∑' p : Nat.Primes, (Real.log (p:ℝ):ℂ) / (p.val:ℂ)^(((J+1:ℕ):ℂ)*s) := by
   let f := LSeries.term (layer J) s
   have inj : Function.Injective (single J) := fun a b h => congrArg Prod.fst (index_injective J h)

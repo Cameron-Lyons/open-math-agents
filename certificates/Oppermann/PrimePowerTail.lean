@@ -16,7 +16,7 @@ theorem index_injective (J : ℕ) : Function.Injective (index J) :=
   Subtype.val_injective.comp Nat.Primes.prodNatEquiv.injective |>.comp <|
     Function.Injective.prodMap (fun ⦃_ _⦄ h => h) (add_left_injective J)
 
-private theorem log_sum (σ : ℝ) (big : 1 < σ) :
+theorem log_sum (σ : ℝ) (big : 1 < σ) :
     Summable (fun p : Nat.Primes => Real.log (p:ℝ) * (p:ℝ)^(-σ)) := by
   have h := LSeriesSummable_vonMangoldt (s:=(σ:ℂ)) (by simpa using big)
   have hp := h.norm.comp_injective (i:=fun p : Nat.Primes => p.val) Subtype.val_injective
