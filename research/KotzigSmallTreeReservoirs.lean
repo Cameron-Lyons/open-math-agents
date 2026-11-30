@@ -10,7 +10,7 @@ structure Prepared {n : ℕ} (hn : 0 < n) (A B D : Field n) (q p b ν : ℝ) : P
   special : ∀ v, (q/4)*(p*b)*n ≤ ((KotzigDegrees.available (nd n hn) D v).card:ℝ)
   sparse : ∀ d, ((edges (nd n hn) (verts D) (verts A) d).card:ℝ) ≤ ν*n/2
 
-private theorem degree {n : ℕ} (hn : 0 < n) {Ω : Type*} [Fintype Ω] (ρ : Ω → ℝ)
+theorem degree {n : ℕ} (hn : 0 < n) {Ω : Type*} [Fintype Ω] (ρ : Ω → ℝ)
     (Y : Ω → Field n) (c a : ℝ) (c0 : 0 ≤ c) (c1 : c ≤ 1) (a0 : 0 ≤ a) (a1 : a ≤ 1)
     (h : HasLaw ρ Y (rates c a)) :
     prob ρ (fun w => ∃ v, ((KotzigDegrees.available (nd n hn) (Y w) v).card:ℝ) < c*a*n) ≤
@@ -24,7 +24,7 @@ private theorem degree_small (c a ε : ℝ) (c0 : 0 < c) (a0 : 0 < a) (ε0 : 0 <
   have h : (1:ℝ) ≤ n := by exact_mod_cast hn
   nlinarith [mul_nonneg (sub_nonneg.mpr h) (show 0 ≤ (2*(n:ℝ)+1)*(2*Real.exp (-(c*a*n)/8)) by positivity)]
 
-private theorem three {Ω : Type*} [Fintype Ω] (ρ : Ω → ℝ) (nn : ∀ w, 0 ≤ ρ w)
+theorem three {Ω : Type*} [Fintype Ω] (ρ : Ω → ℝ) (nn : ∀ w, 0 ≤ ρ w)
     (A B C E : Ω → Prop) (sub : ∀ w, E w → A w ∨ B w ∨ C w) :
     prob ρ E ≤ prob ρ A+prob ρ B+prob ρ C := by
   classical

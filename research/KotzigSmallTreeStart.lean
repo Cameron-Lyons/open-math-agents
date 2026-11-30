@@ -6,7 +6,7 @@ namespace KotzigSmallTreeStart
 open Finset Filter KotzigReservoir KotzigCoupling KotzigFinishingLaw KotzigThinning KotzigCyclicPrescribed
   KotzigExactRequest KotzigConditionalRepletion KotzigSmallTreeReservoirs KotzigSmallCore KotzigReservoirEnlargement
 
-private theorem union {Ω : Type*} [Fintype Ω] (ρ : Ω → ℝ) (nn : ∀ w, 0 ≤ ρ w)
+theorem union {Ω : Type*} [Fintype Ω] (ρ : Ω → ℝ) (nn : ∀ w, 0 ≤ ρ w)
     (E A B : Ω → Prop) (sub : ∀ w, E w → A w ∨ B w) : prob ρ E ≤ prob ρ A+prob ρ B := by
   classical
   unfold prob; rw [← sum_add_distrib]; apply sum_le_sum
