@@ -33,7 +33,9 @@ noncomputable def moment (c : ℝ) :=
 
 /-- Sum of the absolute values of the omitted registered coefficient
 contributions to the translated second Mellin moment. -/
-theorem absolute_moment_tail (q : ℕ) (hq : Squarefree q) {lam : ℝ} (hl : 1/22 ≤ lam) :
+theorem absolute_tail_summable_and_lt (q : ℕ) (hq : Squarefree q) {lam : ℝ} (hl : 1/22 ≤ lam) :
+    Summable (fun k : ℕ => |(((BSDTwistPointTrace.curve (q:ℚ)).LFunction (k+129) : ℤ):ℝ) *
+      moment (lam*(k+129))|) ∧
     ∑' k : ℕ, |(((BSDTwistPointTrace.curve (q:ℚ)).LFunction (k+129) : ℤ):ℝ) *
       moment (lam*(k+129))| < 1.84 := by
   let r := exp (-(1/22:ℝ))
@@ -77,13 +79,19 @@ theorem absolute_moment_tail (q : ℕ) (hq : Squarefree q) {lam : ℝ} (hl : 1/2
       _ = (4/(lam^3*(n:ℝ)^2))*exp (-c) := by dsimp [c]; field_simp; ring
       _ ≤ _ := mul_le_mul hcoeff he (exp_pos _).le (by norm_num)
   have hw := Summable.of_nonneg_of_le (fun k => abs_nonneg _) bound hg
-  exact (hw.tsum_le_tsum bound hg).trans_lt geometric_envelope
+  exact ⟨hw,(hw.tsum_le_tsum bound hg).trans_lt geometric_envelope⟩
+
+theorem absolute_moment_tail (q : ℕ) (hq : Squarefree q) {lam : ℝ} (hl : 1/22 ≤ lam) :
+    ∑' k : ℕ, |(((BSDTwistPointTrace.curve (q:ℚ)).LFunction (k+129) : ℤ):ℝ) *
+      moment (lam*(k+129))| < 1.84 :=
+  (absolute_tail_summable_and_lt q hq hl).2
 
 theorem curve34_absolute_tail :
     ∑' k : ℕ, |(((BSDTwistPointTrace.curve (34:ℚ)).LFunction (k+129) : ℤ):ℝ) *
       moment ((2*π/136)*(k+129))| < 1.84 :=
   absolute_moment_tail 34 (by decide +kernel) (by linarith [Real.pi_gt_d2])
 
+#print axioms absolute_tail_summable_and_lt
 #print axioms curve34_absolute_tail
 #print axioms geometric_envelope
 end Coefficients34
