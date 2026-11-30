@@ -176,4 +176,23 @@ theorem alternative_simple (c k : G) (x : G × G × G)
     (fun eq => zero.2.1 eq.symm),(fun eq => zero.1 eq.symm),(fun eq => end0 eq.symm)⟩,
     (fun eq => start.2.2 eq.symm),(fun eq => start.2.1 eq.symm),(fun eq => start.1 eq.symm)⟩
 
+theorem pair_cover (i j : Fin 4) (ne : i ≠ j) :
+    (∃ t, pairs t=(i,j)) ∨ (∃ t, pairs t=(j,i)) := by
+  fin_cases i <;> fin_cases j <;> first | exact False.elim (ne rfl) | decide
+
+omit [Fintype G] [DecidableEq G] in
+theorem signed_distinct (c k : G) (x : G × G × G)
+    (h : ∀ i, constraint c k i x ≠ 0) (i j : Fin 4) (ne : i ≠ j) :
+    increments k x i ≠ increments k x j ∧
+    increments k x i ≠ -increments k x j := by
+  rcases pair_cover i j ne with ⟨t,eq⟩|⟨t,eq⟩
+  · have ht := signed_pairs c k x h t
+    simpa only [eq] using ht
+  · have ht := signed_pairs c k x h t
+    rw [eq] at ht
+    refine ⟨fun e => ht.1 e.symm,?_⟩
+    intro e
+    apply ht.2
+    simpa using (congrArg Neg.neg e).symm
+
 end KotzigPathSwitchAvoidance
