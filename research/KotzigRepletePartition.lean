@@ -7,7 +7,7 @@ source subset can also retain a linear supply of every colour. -/
 namespace KotzigRepletePartition
 open Finset Filter KotzigRandomSwitcher KotzigCyclicPrescribed
 
-private theorem counts {n : ℕ} (p δ : ℝ)
+theorem counts {n : ℕ} (p δ : ℝ)
     (sample : ∀ a : Option (Fin n) → Host n → ℕ, (∀ j i, a j i ≤ 4) →
       ∃ U : Finset (Host n), ∀ j,
         |((∑ i ∈ U, a j i : ℕ) : ℝ)-p*(∑ i, a j i : ℕ)| < δ*n)
@@ -28,7 +28,7 @@ private theorem counts {n : ℕ} (p δ : ℝ)
   · intro d
     simpa [a,sum_card_fiberwise_eq_card_filter] using ok (some d)
 
-private theorem load {n : ℕ} (c : Host n → Host n → Fin n) (sym : ∀ u v, c u v = c v u)
+theorem load {n : ℕ} (c : Host n → Host n → Fin n) (sym : ∀ u v, c u v = c v u)
     (two : ∀ u d, (neighbours c u d).card = 2) (X Z : Finset (Host n)) (d : Fin n) (u : Host n)
     (f : Host n × Host n → Host n) (side : ∀ e, f e = e.1 ∨ f e = e.2) :
     ((edges c X Z d).filter (fun e => f e = u)).card ≤ 4 := by
@@ -37,14 +37,14 @@ private theorem load {n : ℕ} (c : Host n → Host n → Fin n) (sym : ∀ u v,
   obtain ⟨em,h⟩ := mem_filter.mp he
   exact mem_filter.mpr ⟨em, (side e).imp (fun v => v.symm.trans h) (fun v => v.symm.trans h)⟩
 
-private theorem left_inter {V K : Type*} [DecidableEq V] [DecidableEq K]
+theorem left_inter {V K : Type*} [DecidableEq V] [DecidableEq K]
     (c : V → V → K) (X Z U : Finset V) (d : K) :
     (edges c X Z d).filter (fun e => e.1 ∈ U) = edges c (X ∩ U) Z d := by
   ext e
   simp only [edges,mem_filter,mem_product,mem_inter]
   tauto
 
-private theorem right_inter {V K : Type*} [DecidableEq V] [DecidableEq K]
+theorem right_inter {V K : Type*} [DecidableEq V] [DecidableEq K]
     (c : V → V → K) (X Z U : Finset V) (d : K) :
     (edges c X Z d).filter (fun e => e.2 ∈ U) = edges c X (Z ∩ U) d := by
   ext e
