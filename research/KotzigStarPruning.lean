@@ -74,9 +74,9 @@ theorem remove (S keep : Finset A) (d : ℕ) :
 
 /-- Explicit bound on leaves of the residual tree. The exempt set can be
 chosen before any of the peels and may contain leaves or centres. -/
-theorem few (S keep : Finset A) (d : ℕ) (con : (G.induce (S : Set A)).Connected) (size : 2 < S.card) :
+theorem few_outside (S keep : Finset A) (d : ℕ) (con : (G.induce (S : Set A)).Connected) (size : 2 < S.card) :
     let H := S \ cut G S keep d
-    (G.induce (H : Set A)).Connected ∧ (leaves G H).card ≤ keep.card+(d+1)*(centers G S keep).card := by
+    (G.induce (H : Set A)).Connected ∧ (leaves G H \ keep).card ≤ (d+1)*(centers G S keep).card := by
   classical
   let Q := cut G S keep d
   let H := S \ Q
@@ -85,13 +85,12 @@ theorem few (S keep : Finset A) (d : ℕ) (con : (G.induce (S : Set A)).Connecte
   obtain ⟨qs,_,bv,_,_,parent,pb,pa⟩ := remove G S keep d
   have conH := connected_any qs parent pa con
   let small := T \ B
-  have sub : leaves G H ⊆ (keep ∪ B) ∪ small.biUnion (arms G S keep) := by
+  have sub : leaves G H \ keep ⊆ B ∪ small.biUnion (arms G S keep) := by
     intro x hx
-    obtain ⟨_,y,h⟩ := by classical exact mem_filter.mp hx
-    by_cases exempt : x ∈ keep
-    · exact mem_union_left _ (mem_union_left _ exempt)
+    obtain ⟨leaf,exempt⟩ := mem_sdiff.mp hx
+    obtain ⟨_,y,h⟩ := by classical exact mem_filter.mp leaf
     by_cases center : x ∈ B
-    · exact mem_union_left _ (mem_union_right _ center)
+    · exact mem_union_left _ center
     have xs := (mem_sdiff.mp h.1).1
     have ys := (mem_sdiff.mp h.2.1).1
     have original : At G S x y := by
@@ -115,10 +114,20 @@ theorem few (S keep : Finset A) (d : ℕ) (con : (G.induce (S : Set A)).Connecte
     simp only [sum_const,nsmul_eq_mul]; exact Nat.mul_le_mul_right d (card_le_card sdiff_subset)
   have bh : B.card ≤ T.card := card_le_card (filter_subset ..)
   have est := (card_le_card sub).trans (card_union_le ..)
-  have next := card_union_le keep B
   refine ⟨conH,?_⟩
-  change (leaves G H).card ≤ keep.card+(d+1)*T.card
+  change (leaves G H \ keep).card ≤ (d+1)*T.card
   rw [Nat.add_mul,Nat.one_mul,Nat.mul_comm d]; omega
+
+/-- Total leaves, including the protected ones. -/
+theorem few (S keep : Finset A) (d : ℕ) (con : (G.induce (S : Set A)).Connected) (size : 2 < S.card) :
+    let H := S \ cut G S keep d
+    (G.induce (H : Set A)).Connected ∧ (leaves G H).card ≤ keep.card+(d+1)*(centers G S keep).card := by
+  classical
+  obtain ⟨connected,bound⟩ := few_outside G S keep d con size
+  refine ⟨connected,?_⟩
+  have total := card_sdiff_add_card_inter (leaves G (S \ cut G S keep d)) keep
+  have inside := card_le_card (inter_subset_right (s₁ := leaves G (S \ cut G S keep d)) (s₂ := keep))
+  omega
 
 end KotzigStarPruning
 
