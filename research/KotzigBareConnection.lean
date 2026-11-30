@@ -11,6 +11,7 @@ vertex-disjoint length-three paths. The isomorphism is pointwise on the core. -/
 theorem reconnect (F : Bare G S m b) (m4 : 4 ≤ m) :
     ∃ (u v : Fin b → active F 3) (e : (↥(active F 3) ⊕ (Fin b × Bool)) ≃ S),
       (∀ i, u i ≠ v i) ∧ (∀ a, (e (.inl a)).val=a.val) ∧
+      Function.Injective (fun z : Fin b × Bool => if z.2 then v z.1 else u z.1) ∧
       ∀ a b, G.Adj (e a).val (e b).val ↔ Joined (fun x y : active F 3 => G.Adj x.val y.val) u v a b := by
   classical
   let k₀ : Fin m := ⟨0,by omega⟩
@@ -80,11 +81,22 @@ theorem reconnect (F : Bare G S m b) (m4 : 4 ≤ m) :
     | first => exact F.chain _ k₀ k₁ rfl
     | middle => exact F.chain _ k₁ k₂ rfl
     | last => exact F.chain _ k₂ k₃ rfl
-  refine ⟨u,v,e,?_,fun _ => rfl,fun a b => ⟨?_,?_⟩⟩
+  refine ⟨u,v,e,?_,fun _ => rfl,?_,fun a b => ⟨?_,?_⟩⟩
   · intro i eq
     have same := F.v.injective (show F.v (i,k₀)=F.v (i,k₃) from congrArg Subtype.val eq)
     have impossible := congrArg (fun x : Fin b × Fin m => x.2.val) same
     contradiction
+  · rintro ⟨i,s⟩ ⟨j,t⟩ same
+    have equal := congrArg Subtype.val same
+    cases s <;> cases t <;> simp only [Bool.false_eq_true,↓reduceIte] at equal
+    all_goals
+      have indices := F.v.injective equal
+      have first := congrArg Prod.fst indices
+      change i=j at first
+      have second := congrArg (fun z : Fin b × Fin m => z.2.val) indices
+      dsimp [k₀,k₃] at second
+      subst j
+      first | rfl | omega
   · intro edge
     cases a with
     | inr a => exact touch a.1 a.2 _ edge
