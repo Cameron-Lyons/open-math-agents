@@ -6,16 +6,14 @@ open OMA.S_oeis_a234962 Filter Finset
 
 private instance (p q : ℕ) : Decidable (Child p q) := by unfold Child; infer_instance
 
-private lemma generated_prime {p : ℕ} (h : Generated p) : p.Prime := by
-  cases h with
-  | root => decide
-  | child _ h => exact h.1
-
 private lemma missing71 : ¬Generated 71 := by
   intro h
   cases h with
   | @child p _ h hc =>
-    have hp := generated_prime h
+    have hp : p.Prime := by
+      cases h with
+      | root => decide
+      | child _ h => exact h.1
     rcases hc.2 with ⟨hlo, hn⟩ | ⟨hhi, hn⟩
     · have hbound : 2*p ≤ 73 := by
         by_contra! h'; exact hn 73 (mem_Ioo.mpr ⟨by decide, h'⟩) (by decide)
@@ -41,8 +39,9 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a234962.main := by
   refine ⟨⟨⟨by decide, missing71⟩, fun p hp ↦ ?_⟩, fun h ↦ ?_⟩
   · by_contra! h
     exact hp.2 (generated_small p hp.1 (by omega))
-  · have lim := tendsto_const_nhds (x := (1:ℝ)) (f := (atTop : Filter ℕ)) |>.sub h
-    apply (show Tendsto (fun n ↦ 1 - relativeCount Generated n) atTop (nhds 1) by simpa using lim).congr' ?_
+  · have lim := (tendsto_const_nhds (x := (1 : ℝ))).sub h
+    rw [sub_zero] at lim
+    apply lim.congr'
     filter_upwards [eventually_ge_atTop 2] with n hn
     have hpos : 0 < n.primeCounting := lt_of_lt_of_le (by decide : 0 < Nat.primeCounting 2) (Nat.monotone_primeCounting hn)
     have hsum := n.primesLE.card_filter_add_card_filter_not Generated
@@ -50,4 +49,6 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a234962.main := by
     simp only [relativeCount]
     field_simp [show (n.primeCounting : ℝ) ≠ 0 by positivity]
     rw [sub_eq_iff_eq_add, add_comm, ← Nat.cast_add, Nat.cast_inj]
-    convert hsum.symm using 3 <;> ext p <;> simp
+    convert hsum.symm using 3
+    ext p
+    simp

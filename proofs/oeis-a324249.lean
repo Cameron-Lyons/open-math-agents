@@ -56,23 +56,6 @@ private lemma embedOrbit (k n : ℕ) (hn : Odd n) :
     rw [iterate_add_apply, iterate_add_apply, hi, iterate_one]
     simpa [collatz, Nat.odd_iff.mp ho, step] using hj
 
-
-private def trace (n : ℕ) : ℕ → List ℕ → Bool
-  | x, [] => decide (x < n)
-  | x, y :: ys => decide (n ≤ x ∧ step x = y) && trace n y ys
-
-private lemma checked {n x : ℕ} {ys : List ℕ} (h : trace n x ys) :
-    step^[ys.length] x < n ∧ ∀ i : Fin ys.length, n ≤ step^[(i : ℕ)] x := by
-  induction ys generalizing x with
-  | nil => exact ⟨of_decide_eq_true h, fun i => i.elim0⟩
-  | cons y ys ih =>
-    obtain ⟨⟨hx, hy⟩, hw⟩ : (n ≤ x ∧ step x = y) ∧ trace n y ys := by simpa [trace] using h
-    obtain ⟨hd, hn⟩ := ih hw
-    refine ⟨by simpa [iterate_succ_apply, hy] using hd, ?_⟩
-    intro i
-    refine Fin.cases hx (fun j => ?_) i
-    simpa [iterate_succ_apply, hy] using hn j
-
 theorem OMA.solution : type_of% @OMA.S_oeis_a324249.main := by
   refine ⟨⟨?_, ?_⟩, by decide, ?_, ?_⟩
   · intro h n hn ho h5
@@ -98,14 +81,10 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a324249.main := by
         exact ⟨j+1, by simpa [iterate_succ_apply, collatz, even] using hj⟩
       have ho : Odd n := Nat.odd_iff.mpr (by omega)
       obtain ⟨i,hi⟩ : ∃ i, step^[i] n < n := by
-        by_cases h5 : ∀ i : Fin 6, n ≤ step^[(i : ℕ)] n
-        · obtain ⟨i,⟨_,hi⟩,_⟩ := h n (by omega) ho h5
-          exact ⟨i,hi.1⟩
-        · push Not at h5
-          obtain ⟨i,hi⟩ := h5
-          exact ⟨i,hi⟩
+        by_contra! hall
+        obtain ⟨i, ⟨_, hdrop⟩, _⟩ := h n (by omega) ho (fun j => hall j)
+        exact (hall i).not_gt hdrop.1
       obtain ⟨ho',j,hj⟩ := embedOrbit i n ho
       obtain ⟨l,hl⟩ := ih _ hi (by obtain ⟨_,he⟩ := ho'; omega)
       exact ⟨l+j, by rwa [iterate_add_apply,hj]⟩
-  · exact checked (ys := [41, 31, 47, 71, 107, 161, 121, 91, 137, 103, 155, 233, 175, 263, 395, 593, 445, 167, 251, 377, 283, 425, 319, 479, 719, 1079, 1619, 2429, 911, 1367, 2051, 3077, 577, 433, 325, 61, 23]) (by decide +kernel)
-  · exact checked (ys := [425, 319, 479, 719, 1079, 1619, 2429, 911, 1367, 2051, 3077, 577, 433, 325, 61]) (by decide +kernel)
+  all_goals unfold DropsAt; decide +kernel
