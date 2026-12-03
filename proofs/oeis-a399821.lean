@@ -9,19 +9,17 @@ private lemma shiftGaps {s : Finset ℕ} {g b : ℕ} (h : ShortGaps g s) :
   intro t ht
   simp only [forall_mem_image] at ht ⊢
   by_cases hb : t < b
-  · exact Or.inr fun x hx => (ht hx).resolve_left (by omega)
-  · rcases h (t - b) (fun x hx => by specialize ht hx; omega) with hl | hr
-    · exact Or.inl fun x hx => by specialize hl x hx; omega
-    · exact Or.inr fun x hx => by specialize hr x hx; omega
+  · exact Or.inr fun _ hx => (ht hx).resolve_left (by omega)
+  · specialize h (t - b)
+    grind
 
 private lemma insertGaps {g p x : ℕ} {s : Finset ℕ} (h : ShortGaps g s)
     (hx : x ∈ s) (h₁ : p ≤ x + g) (h₂ : x ≤ p + g) : ShortGaps g (insert p s) := by
   intro t ht
   simp only [forall_mem_insert] at ht ⊢
-  rcases h t ht.2 with hl | hr
-  · exact Or.inl ⟨by have := hl x hx; rcases ht.1 with h|h <;> omega, hl⟩
-  · exact Or.inr ⟨by have := hr x hx; rcases ht.1 with h|h <;> omega, hr⟩
+  rcases h t ht.2 with hl | hr <;> grind
 
+-- Small moduli miss zero. Larger moduli have more classes than there are entries.
 private lemma primesAdmissible {s : Finset ℕ} (hs : ∀ x ∈ s, Nat.Prime x ∧ s.card < x) :
     Admissible s := by
   intro p hp
@@ -32,44 +30,38 @@ private lemma primesAdmissible {s : Finset ℕ} (hs : ∀ x ∈ s, Nat.Prime x �
     exact (((hs x hx).1.dvd_iff_eq hp.ne_one).mp hd).not_gt (h.trans_lt (hs x hx).2)
   · obtain ⟨r, hr⟩ : ∃ r : ZMod p, r ∉ s.image (Nat.cast : ℕ → ZMod p) := by
       by_contra! hall
-      have hle := card_le_card (s := (univ : Finset (ZMod p))) (t := s.image Nat.cast)
-        (fun x _ => hall x)
-      have hsz := card_image_le (f := (Nat.cast : ℕ → ZMod p)) (s := s)
-      exact h (by simpa using hle.trans hsz)
+      have he := eq_univ_of_forall hall
+      have := card_image_le (f := (Nat.cast : ℕ → ZMod p)) (s := s)
+      simp_all
+      omega
     exact ⟨r, fun x hx he => hr (he ▸ mem_image_of_mem _ hx)⟩
 
+-- Consecutive integers just after a factorial multiple form a barrier to any prime cluster.
 private lemma bound {g : ℕ} {s : Finset ℕ} (hs : ShortGaps g s)
-    (hp : ∀ x ∈ s, Nat.Prime x ∧ (g+2).factorial < x) : s.card ≤ (g+2).factorial + 2 := by
+    (hp : ∀ x ∈ s, Nat.Prime x ∧ (g + 2).factorial < x) : s.card ≤ (g + 2).factorial + 2 := by
   obtain he | he := s.eq_empty_or_nonempty
   · simp [he]
   let a := s.min' he
-  let F := (g+2).factorial
-  let m := (a / F + 1) * F
+  let F := (g + 2).factorial
+  let m := a - a % F + F
   have hF : 0 < F := Nat.factorial_pos _
-  have lower : a ≤ m := by
-    have := Nat.mod_add_div a F
-    have := Nat.mod_lt a hF
-    dsimp [m]
-    rw [Nat.add_mul, Nat.one_mul, Nat.mul_comm (a / F) F]
-    omega
-  have upper : m ≤ a + F := by
-    have := Nat.div_mul_le_self a F
-    dsimp [m]
-    rw [Nat.add_mul, Nat.one_mul]
-    omega
-  have cut (x) (hx : x ∈ s) : x ≤ m+1 ∨ m+1+g < x := by
+  have hm : F ∣ m := dvd_add (Nat.dvd_sub_mod _) dvd_rfl
+  have rem := Nat.mod_lt a hF
+  have lower : a ≤ m := by dsimp [m]; omega
+  have upper : m ≤ a + F := by dsimp [m]; omega
+  have cut (x) (hx : x ∈ s) : x ≤ m + 1 ∨ m + 1 + g < x := by
     by_contra! h
-    let d := x-m
+    let d := x - m
     have hd : d ∣ F := Nat.dvd_factorial (by dsimp [d]; omega) (by dsimp [d]; omega)
-    have hx' : x = m+d := by dsimp [d]; omega
-    have dv : d ∣ x := hx' ▸ dvd_add (hd.trans (dvd_mul_left _ _)) dvd_rfl
+    have hx' : x = m + d := by dsimp [d]; omega
+    have dv : d ∣ x := hx' ▸ dvd_add (hd.trans hm) dvd_rfl
     have := (Nat.dvd_prime (hp x hx).1).mp dv
     have := Nat.le_of_dvd hF hd
     have : F < x := (hp x hx).2
     dsimp [d] at *
     omega
-  have allLe := (hs (m+1) cut).resolve_right (fun h => by have := h a (min'_mem s he); omega)
-  have h : s.card ≤ (Icc a (m+1)).card := card_le_card
+  have allLe := (hs (m + 1) cut).resolve_right (fun h => by have := h a (min'_mem s he); omega)
+  have h : s.card ≤ (Icc a (m + 1)).card := card_le_card
     (fun x hx => mem_Icc.mpr ⟨min'_le _ _ hx, allLe x hx⟩)
   rw [Nat.card_Icc] at h
   change s.card ≤ F + 2
@@ -86,9 +78,9 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a399821.main := by
     have : Fact p.Prime := ⟨hp⟩
     exact ⟨1, by simp⟩
   have upper : BddAbove sizes := by
-    refine ⟨(g+2).factorial + 2, ?_⟩
+    refine ⟨(g + 2).factorial + 2, ?_⟩
     rintro _ ⟨s, rfl, hg, ha⟩
-    obtain ⟨b, hb, h⟩ := hl s ha (g+2).factorial
+    obtain ⟨b, hb, h⟩ := hl s ha (g + 2).factorial
     have hh := bound (shiftGaps (b := b) hg) (by
       simp only [forall_mem_image]
       exact fun x hx => ⟨h x hx, by omega⟩)
@@ -107,6 +99,7 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a399821.main := by
   have gu : ShortGaps g u := shiftGaps hg
   refine ⟨u, hu, ⟨card_pos.mp (by have := hmax.2 one; omega), gu, fun x hx => (prime x hx).1, ?_⟩,
     fun x hx => by have := (prime x hx).2; omega⟩
+  -- An additional nearby prime would give a larger admissible tuple.
   rintro p hp ⟨x, hx, hpx, hxp⟩
   by_contra hpu
   have hi := card_insert_of_notMem hpu
