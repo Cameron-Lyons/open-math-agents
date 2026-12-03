@@ -39,11 +39,7 @@ private lemma finiteBound : ∀ (n a w : ℕ) (_ : 3 ≤ n) (M : Fin a → Finse
   have menOK (i : Fin a) : 2 ≤ ((M i) ∩ B).card := by rw [inter_eq_left.mpr (hblack i), hm]; decide
   have hsets : (profiles n w).filter (wins B M) = Fintype.piFinset (fun _ : Fin w ↦ G) := by
     ext W
-    simp only [profiles, mem_filter, Fintype.mem_piFinset, wins, G]
-    constructor
-    · rintro ⟨ht, _, hw⟩ i; exact ⟨ht i, hw i⟩
-    · intro h; exact ⟨fun i ↦ (h i).1, menOK, fun i ↦ (h i).2⟩
-  change _ ≤ (((profiles n w).filter (wins B M)).card : ℝ) / (profiles n w).card
+    simp [profiles, Fintype.mem_piFinset, wins, G, forall_and, menOK]
   rw [hsets, Fintype.card_piFinset_const, profiles, Fintype.card_piFinset_const]
   have htotal : (triples n).card = n.choose 3 := by simp [triples]
   rw [htotal, Nat.cast_pow, Nat.cast_pow, ← div_pow]
@@ -55,7 +51,7 @@ private lemma finiteBound : ∀ (n a w : ℕ) (_ : 3 ≤ n) (M : Fin a → Finse
   have bad := (badTriples B).trans (Nat.mul_le_mul_right _ (Nat.choose_le_choose 2 hball))
   have hfail : T - G.card ≤ ((3*a).choose 2 : ℝ) * (n-2 : ℕ) := by
     have h' : n.choose 3 ≤ G.card + (3*a).choose 2 * (n-2) := by dsimp [G]; omega
-    dsimp [T]; exact sub_le_iff_le_add.mpr (by exact_mod_cast (by omega : n.choose 3 ≤ (3*a).choose 2 * (n-2) + G.card))
+    dsimp [T]; rw [sub_le_iff_le_add, add_comm]; exact_mod_cast h'
   have hid : (n.choose 2 : ℝ) * (n-2 : ℕ) = T * 3 := by
     dsimp [T]
     exact_mod_cast (Nat.choose_succ_right_eq n 2).symm
@@ -64,14 +60,9 @@ private lemma finiteBound : ∀ (n a w : ℕ) (_ : 3 ≤ n) (M : Fin a → Finse
     field_simp
     nlinarith [mul_le_mul_of_nonneg_right hfail hP.le,
       congrArg (fun x : ℝ ↦ ((3*a).choose 2 : ℝ) * x) hid]
-  have hratio : (0:ℝ) ≤ G.card / T := by positivity
-  have bern := one_add_mul_sub_le_pow (a := G.card / T) (by linarith only [hratio]) w
+  have bern := one_add_mul_sub_le_pow (a := G.card / T) (by have := div_nonneg (Nat.cast_nonneg (α := ℝ) G.card) hT.le; linarith) w
   change _ ≤ (G.card / T) ^ w
-  calc
-    _ = 1 - (w : ℝ) * (3 * ((3*a).choose 2 : ℝ) / n.choose 2) := by ring
-    _ ≤ 1 - (w : ℝ) * (1 - G.card / T) := sub_le_sub_left (mul_le_mul_of_nonneg_left hs (Nat.cast_nonneg w)) _
-    _ = 1 + (w : ℝ) * (G.card / T - 1) := by ring
-    _ ≤ _ := bern
+  linear_combination bern + (w : ℝ) * hs
 
 private lemma quadraticBound (n a w : ℕ) (hn : 3 ≤ n) :
     3 * (w : ℝ) * (3*a).choose 2 / n.choose 2 ≤ 54 * ((w : ℝ) * (a : ℝ)^2 / (n : ℝ)^2) := by

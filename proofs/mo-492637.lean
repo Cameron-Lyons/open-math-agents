@@ -14,17 +14,16 @@ private lemma deleting {V C : Type} [DecidableEq V] {f : V → C} {s : Finset V}
     ¬Meets f (s.erase x) ↔ ∀ y ∈ s, f y = f x → y = x := by
   constructor
   · intro h y hy he
-    by_contra hne
+    by_contra ne
     apply h
     intro c
-    obtain ⟨z, hz, rfl⟩ := hs c
-    by_cases hz' : z = x
-    · subst z
-      exact ⟨y, mem_erase.mpr ⟨hne, hy⟩, he⟩
-    · exact ⟨z, mem_erase.mpr ⟨hz', hz⟩, rfl⟩
+    obtain ⟨z,hz,rfl⟩ := hs c
+    by_cases e : z = x
+    · subst z; exact ⟨y, mem_erase.mpr ⟨ne,hy⟩, he⟩
+    · exact ⟨z, mem_erase.mpr ⟨e,hz⟩, rfl⟩
   · intro h hh
     obtain ⟨y,hy,he⟩ := hh (f x)
-    exact (mem_erase.mp hy).1 (h y (mem_erase.mp hy).2 he)
+    grind
 
 private lemma degrees {V C : Type} [Fintype C] [DecidableEq V]
     {f : V → C} {F : Finset (Finset V)} {s : Finset V} (hs : s ∈ F) (hits : Meets f s)
@@ -45,9 +44,7 @@ private lemma degrees {V C : Type} [Fintype C] [DecidableEq V]
       intro x hx
       obtain ⟨y,hy,he⟩ := mem_image.mp (show f x ∈ bad.image f by simp [h])
       exact (uniq hy x hx he.symm) ▸ hy
-    have := card_le_card sub
-    rw [h, card_univ] at cardImg
-    omega
+    exact hk.not_ge (by simpa [← cardImg, h] using card_le_card sub)
   have small : bad.card < Fintype.card C := by
     rw [← cardImg, ← card_univ]
     exact card_lt_card (ssubset_univ_iff.mpr omitted)
@@ -55,14 +52,8 @@ private lemma degrees {V C : Type} [Fintype C] [DecidableEq V]
     rw [← card_image_of_injOn (f := s.erase) (s := good) (s.erase_injOn.mono (filter_subset _ _))]
     congr 1
     ext t
-    constructor
-    · rintro ht
-      obtain ⟨ht,x,hx,rfl⟩ := mem_filter.mp ht
-      exact mem_image.mpr ⟨x, mem_filter.mpr ⟨hx,(mem_filter.mp ht).2⟩,rfl⟩
-    · intro ht
-      obtain ⟨x,hx,rfl⟩ := mem_image.mp ht
-      obtain ⟨hx,hm⟩ := mem_filter.mp hx
-      exact mem_filter.mpr ⟨mem_filter.mpr ⟨erase_mem_shadow hs hx, hm⟩, x,hx,rfl⟩
+    simp only [bipartiteAbove, restrictedShadow, good, mem_filter, mem_image, OneDeletion]
+    grind [erase_mem_shadow]
   rw [above]
   refine ⟨by omega, ?_⟩
   rintro ⟨c₀,hc⟩
@@ -88,10 +79,10 @@ private lemma sparseBound {V C : Type} [Fintype C] [DecidableEq V] {f : V → C}
     have prev := ih old
     let A := restrictedShadow f {s}
     let B := restrictedShadow f F
-    have one := (degrees (F := {s}) (mem_singleton_self s) hsm (hsk ▸ hk)).1
-    have one' : k - Fintype.card C + 1 ≤ A.card := by
+    have one : k - Fintype.card C + 1 ≤ A.card := by
       rw [← hsk]
-      exact one.trans (card_le_card (filter_subset _ _))
+      exact (degrees (F := {s}) (mem_singleton_self s) hsm (hsk ▸ hk)).1.trans
+        (card_le_card (filter_subset _ _))
     have overlap : (A ∩ B).card ≤ F.card := by
       apply le_trans _ (card_image_le (s := F) (f := fun u => s ∩ u))
       apply card_le_card
@@ -109,10 +100,7 @@ private lemma sparseBound {V C : Type} [Fintype C] [DecidableEq V] {f : V → C}
         Finset.ssubset_iff_subset_ne.mpr ⟨inter_subset_left, fun he => hn (he ▸ inter_subset_right)⟩)
       omega
     have join : A ∪ B = restrictedShadow f (insert s F) := by
-      ext t
-      simp only [A, B, restrictedShadow, mem_union, mem_filter,
-        mem_shadow_iff_exists_mem_card_add_one, mem_singleton, mem_insert]
-      aesop
+      simp [A, B, restrictedShadow, ← filter_union, shadow]
     have count := card_union_add_card_inter A B
     rw [join] at count
     change _ ≤ B.card + _ at prev
@@ -139,7 +127,8 @@ private lemma cofaces {V C : Type} [Fintype V] [DecidableEq V] {f : V → C}
   obtain ⟨x,hx,rfl⟩ := mem_image.mp hs
   have hn : x ∉ t := mem_compl.mp hx
   refine mem_filter.mpr ⟨full _ (by rwa [card_insert_of_notMem hn]) ?_, x, by simp, by simp [hn]⟩
-  exact fun c => by obtain ⟨y,hy,he⟩ := ht c; exact ⟨y,mem_insert_of_mem hy,he⟩
+  intro c
+  exact (ht c).imp fun y ⟨hy,he⟩ => ⟨mem_insert_of_mem hy,he⟩
 
 theorem OMA.solution : type_of% @OMA.S_mo_492637.main := by
   classical
@@ -166,7 +155,6 @@ theorem OMA.solution : type_of% @OMA.S_mo_492637.main := by
     · simpa [(hF s hs).1] using (up s hs).1
     · have := (dn t ht).1
       have := (face ht).1
-      change (F.bipartiteBelow OneDeletion t).card ≤ _
       omega
     · intro full mono
       apply card_mul_eq_card_mul OneDeletion

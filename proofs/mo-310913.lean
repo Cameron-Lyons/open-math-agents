@@ -35,7 +35,6 @@ private theorem project_iff {d} (R : Finset (Row (d+1))) (t : ℝ) :
     refine ⟨Fin.cons z x, Fin.forall_fin_succ.mpr ⟨hz, by simpa using hx⟩, ?_⟩
     intro q hq
     rw [split_val]
-    simp only [Fin.cons_zero, Fin.cons_succ]
     change 0 ≤ q.coeff 0 * z + v q
     rcases lt_trichotomy (q.coeff 0) 0 with hneg | hzero | hpos
     · have htail : 0 ≤ v q := h _ (mem_union_left _ (mem_image_of_mem _ (mem_filter.mpr ⟨hq,hneg.le⟩)))
@@ -63,18 +62,13 @@ private theorem project_iff {d} (R : Finset (Row (d+1))) (t : ℝ) :
     let x := fun i : Fin d ↦ y i.succ
     refine ⟨x, fun i ↦ hy i.succ, ?_⟩
     intro r hr
-    rcases mem_union.mp hr with hr | hr
-    · obtain ⟨q,hq,rfl⟩ := mem_image.mp hr
-      obtain ⟨hq,hn⟩ := mem_filter.mp hq
-      have hv := hs q hq
+    simp only [project, mem_union, mem_image, mem_biUnion, mem_filter] at hr
+    rcases hr with ⟨q,⟨hq,hn⟩,rfl⟩ | ⟨p,⟨hp,hpos⟩,q,⟨hq,hneg⟩,rfl⟩
+    · have hv := hs q hq
       rw [split_val] at hv
       dsimp [x]
       linarith [mul_nonpos_of_nonpos_of_nonneg hn (hy 0)]
-    · obtain ⟨p,hp,hr⟩ := mem_biUnion.mp hr
-      obtain ⟨q,hq,rfl⟩ := mem_image.mp hr
-      obtain ⟨hp,hpos⟩ := mem_filter.mp hp
-      obtain ⟨hq,hneg⟩ := mem_filter.mp hq
-      have hpv := mul_nonneg (neg_nonneg.mpr hneg.le) (hs p hp)
+    · have hpv := mul_nonneg (neg_nonneg.mpr hneg.le) (hs p hp)
       have hqv := mul_nonneg hpos.le (hs q hq)
       rw [split_val] at hpv hqv
       rw [combine_val]
@@ -92,14 +86,10 @@ private theorem rate_nonneg : ∀ {d} (R : Finset (Row d)), (∀ p ∈ R, 0 ≤ 
   | d+1, R, h => by
     apply rate_nonneg (project R)
     intro r hr
-    rcases mem_union.mp hr with hr | hr
-    · obtain ⟨q,hq,rfl⟩ := mem_image.mp hr
-      exact h _ (mem_filter.mp hq).1
-    · obtain ⟨p,hp,hr⟩ := mem_biUnion.mp hr
-      obtain ⟨q,hq,rfl⟩ := mem_image.mp hr
-      obtain ⟨hp,hpos⟩ := mem_filter.mp hp
-      obtain ⟨hq,hneg⟩ := mem_filter.mp hq
-      exact sub_nonneg.mpr ((mul_nonpos_of_nonpos_of_nonneg hneg.le (h p hp)).trans
+    simp only [project, mem_union, mem_image, mem_biUnion, mem_filter] at hr
+    rcases hr with ⟨q,⟨hq,_⟩,rfl⟩ | ⟨p,⟨hp,hpos⟩,q,⟨hq,hneg⟩,rfl⟩
+    · exact h q hq
+    · exact sub_nonneg.mpr ((mul_nonpos_of_nonpos_of_nonneg hneg.le (h p hp)).trans
         (mul_nonneg hpos.le (h q hq)))
 
 private abbrev cell {n} : Fin (n*n) ≃ Cell n := finProdFinEquiv.symm
@@ -144,9 +134,7 @@ private theorem feasible_spec {n} (c : Cell n → ℝ) (v : Fin n → ℝ) (t : 
   constructor
   · rintro ⟨y,hy,hs⟩
     refine ⟨y ∘ cell.symm, fun e ↦ hy _, (row_spec ..).mp ?_⟩
-    have he : (y ∘ cell.symm) ∘ cell = y := by
-      ext i; exact congrArg y (cell.symm_apply_apply i)
-    rwa [he]
+    rwa [Function.comp_assoc, cell.symm_comp_self, Function.comp_id]
   · rintro ⟨x,hx,hs⟩
     exact ⟨x ∘ cell, fun e ↦ hx _, (row_spec ..).mpr hs⟩
 
@@ -185,15 +173,14 @@ theorem OMA.solution : type_of% @OMA.S_mo_310913.main := by
     · have := (div_le_iff₀ hpos).mp hbound
       linarith [mul_comm t p.rate]
   · intro h
+    obtain ⟨x,hx,_,_,ht⟩ := (feasible_spec ..).mp ((eliminated_iff R _).mp h)
+    have ht' := (sum_nonneg fun e _ ↦ mul_nonneg (hc e) (hx e)).trans ht
     apply max'_le
     intro z hz
     rcases mem_insert.mp hz with rfl | hz
-    · obtain ⟨x,hx,_,_,ht⟩ := (feasible_spec ..).mp ((eliminated_iff R _).mp h)
-      exact (sum_nonneg fun e _ ↦ mul_nonneg (hc e) (hx e)).trans ht
+    · exact ht'
     · obtain ⟨p,hp,rfl⟩ := mem_image.mp hz
       rcases (hrate p hp).eq_or_lt with hzero | hpos
-      · simp [← hzero]
-        obtain ⟨x,hx,_,_,ht⟩ := (feasible_spec ..).mp ((eliminated_iff R _).mp h)
-        exact (sum_nonneg fun e _ ↦ mul_nonneg (hc e) (hx e)).trans ht
+      · simpa [← hzero] using ht'
       · apply (div_le_iff₀ hpos).mpr
         linarith [h p hp, mul_comm t p.rate]
