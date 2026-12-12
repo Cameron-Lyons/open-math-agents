@@ -1,21 +1,22 @@
 import OMAStatements.S_mo_198141
 import Mathlib
+open OMA.S_mo_198141
 
 open Polynomial in
-theorem OMA.S_mo_198141.blk_mul (q : ℂ[X]) (m : ℕ) :
-    OMA.S_mo_198141.block q m * (q - 1) = q ^ m - 1 := by
-  unfold OMA.S_mo_198141.block
+theorem blk_mul (q : ℂ[X]) (m : ℕ) :
+    block q m * (q - 1) = q ^ m - 1 := by
+  unfold block
   exact geom_sum_mul q m
 
 open Polynomial in
-theorem OMA.S_mo_198141.part1 : ∀ s N : ℕ, 0 < s → s ≤ N → ∀ W : ℂ[X],
-      W * OMA.S_mo_198141.block X s = C ((s : ℂ)/N) * OMA.S_mo_198141.block X N ↔
-        s ∣ N ∧ W = C ((s : ℂ)/N) * OMA.S_mo_198141.block (X^s) (N/s) := by
+theorem part1 : ∀ s N : ℕ, 0 < s → s ≤ N → ∀ W : ℂ[X],
+      W * block X s = C ((s : ℂ)/N) * block X N ↔
+        s ∣ N ∧ W = C ((s : ℂ)/N) * block (X^s) (N/s) := by
   intro s N hs hsN W
   have hX1 : (X - 1 : ℂ[X]) ≠ 0 := X_sub_C_ne_zero 1
-  have hBs : OMA.S_mo_198141.block (X : ℂ[X]) s ≠ 0 := by
+  have hBs : block (X : ℂ[X]) s ≠ 0 := by
     intro h
-    have := OMA.S_mo_198141.blk_mul (X : ℂ[X]) s
+    have := blk_mul (X : ℂ[X]) s
     rw [h, zero_mul] at this
     have h2 := congrArg (eval 2) this
     simp at h2
@@ -26,20 +27,20 @@ theorem OMA.S_mo_198141.part1 : ∀ s N : ℕ, 0 < s → s ≤ N → ∀ W : ℂ
     simp at h4
     omega
   have key : ∀ d : ℕ, s ∣ N → N = s * d →
-      OMA.S_mo_198141.block (X : ℂ[X]) s * OMA.S_mo_198141.block (X ^ s) d =
-        OMA.S_mo_198141.block X N := by
+      block (X : ℂ[X]) s * block (X ^ s) d =
+        block X N := by
     intro d _ hd
     apply mul_right_cancel₀ hX1
-    have e1 := OMA.S_mo_198141.blk_mul (X : ℂ[X]) N
-    have e2 := OMA.S_mo_198141.blk_mul (X : ℂ[X]) s
-    have e3 := OMA.S_mo_198141.blk_mul ((X : ℂ[X]) ^ s) d
+    have e1 := blk_mul (X : ℂ[X]) N
+    have e2 := blk_mul (X : ℂ[X]) s
+    have e3 := blk_mul ((X : ℂ[X]) ^ s) d
     have e4 : (X : ℂ[X]) ^ N = (X ^ s) ^ d := by rw [← pow_mul, hd]
-    linear_combination (OMA.S_mo_198141.block ((X : ℂ[X]) ^ s) d) * e2 + e3 - e1 - e4
+    linear_combination (block ((X : ℂ[X]) ^ s) d) * e2 + e3 - e1 - e4
   constructor
   · intro h
     have hdvd : s ∣ N := by
       have h2 := congrArg (· * (X - 1 : ℂ[X])) h
-      simp only [mul_assoc, OMA.S_mo_198141.blk_mul] at h2
+      simp only [mul_assoc, blk_mul] at h2
       have hz := Complex.isPrimitiveRoot_exp s hs.ne'
       set z := Complex.exp (2 * Real.pi * Complex.I / s)
       have h3 := congrArg (eval z) h2
@@ -53,26 +54,26 @@ theorem OMA.S_mo_198141.part1 : ∀ s N : ℕ, 0 < s → s ≤ N → ∀ W : ℂ
       · exact hz.dvd_of_pow_eq_one N (by linear_combination h3)
     refine ⟨hdvd, ?_⟩
     apply mul_right_cancel₀ hBs
-    rw [h, mul_assoc, mul_comm _ (OMA.S_mo_198141.block (X : ℂ[X]) s),
+    rw [h, mul_assoc, mul_comm _ (block (X : ℂ[X]) s),
       key (N / s) hdvd (Nat.mul_div_cancel' hdvd).symm]
   · rintro ⟨hdvd, rfl⟩
-    rw [mul_assoc, mul_comm _ (OMA.S_mo_198141.block (X : ℂ[X]) s),
+    rw [mul_assoc, mul_comm _ (block (X : ℂ[X]) s),
       key (N / s) hdvd (Nat.mul_div_cancel' hdvd).symm]
 
-theorem OMA.S_mo_198141.part3 : ¬ OMA.S_mo_198141.fairOrder := by
+theorem part3 : ¬ fairOrder := by
   rintro ⟨w, _, _, h⟩
   have := h 2 1
-  simp [Fin.sum_univ_succ, OMA.S_mo_198141.starts, OMA.S_mo_198141.sizes] at this
+  simp [Fin.sum_univ_succ, starts, sizes] at this
 
-theorem OMA.S_mo_198141.part2 : OMA.S_mo_198141.exactFair := by
+theorem part2 : exactFair := by
   refine ⟨fun S => (if S = {0} then 1/2 else 0) + (if S = {1, 2} then 1/2 else 0), ?_, ?_, ?_, ?_⟩
   · intro S; dsimp only; split_ifs <;> norm_num
   · rw [Finset.sum_add_distrib, Finset.sum_ite_eq', Finset.sum_ite_eq']; norm_num
   · intro S hS
     by_cases h0 : S = {0}
-    · subst h0; simp [OMA.S_mo_198141.sizes]
+    · subst h0; simp [sizes]
     by_cases h1 : S = {1, 2}
-    · subst h1; simp [OMA.S_mo_198141.sizes]
+    · subst h1; simp [sizes]
     simp [h0, h1] at hS
   · intro i
     have h01 : ({0} : Finset (Fin 3)) ≠ {1, 2} := by decide
@@ -91,4 +92,4 @@ theorem OMA.S_mo_198141.part2 : OMA.S_mo_198141.exactFair := by
     fin_cases i <;> simp
 
 theorem OMA.solution : type_of% @OMA.S_mo_198141.main :=
-  ⟨OMA.S_mo_198141.part1, OMA.S_mo_198141.part2, OMA.S_mo_198141.part3⟩
+  ⟨part1, part2, part3⟩

@@ -1,5 +1,6 @@
 import OMAStatements.S_mo_291485
 import Mathlib
+open OMA.S_mo_291485
 
 namespace OMA.W233
 
@@ -49,7 +50,7 @@ theorem mulr {R : Type u} [Ring R] (N : Submodule Rᵐᵒᵖ R) {x : R} (hx : x 
   simpa [MulOpposite.smul_eq_mul_unop] using this
 
 theorem mapAtom {R : Type u} [Ring R] (I : Submodule Rᵐᵒᵖ R) (hI : IsAtom I)
-    (f : R →ₗ[Rᵐᵒᵖ] R) : I.map f ≤ OMA.S_mo_291485.rightSocle R := by
+    (f : R →ₗ[Rᵐᵒᵖ] R) : I.map f ≤ rightSocle R := by
   by_cases h0 : I.map f = ⊥
   · rw [h0]; exact bot_le
   · refine le_sSup ?_
@@ -67,25 +68,25 @@ theorem mapAtom {R : Type u} [Ring R] (I : Submodule Rᵐᵒᵖ R) (hI : IsAtom 
       have : I.map f ≤ J := Submodule.map_le_iff_le_comap.2 h2
       exact absurd hJ (not_lt_of_ge this)
 
-theorem mull {R : Type u} [Ring R] (a : R) {x : R} (hx : x ∈ OMA.S_mo_291485.rightSocle R) :
-    a * x ∈ OMA.S_mo_291485.rightSocle R := by
-  have h : OMA.S_mo_291485.rightSocle R ≤ (OMA.S_mo_291485.rightSocle R).comap (lm a) := by
+theorem mull {R : Type u} [Ring R] (a : R) {x : R} (hx : x ∈ rightSocle R) :
+    a * x ∈ rightSocle R := by
+  have h : rightSocle R ≤ (rightSocle R).comap (lm a) := by
     refine sSup_le fun I hI => ?_
     exact Submodule.map_le_iff_le_comap.1 (mapAtom I hI (lm a))
   exact h hx
 
-theorem idealSub {R : Type u} [Ring R] {x : R} (hx : x ∈ OMA.S_mo_291485.rightSocleIdeal R) :
-    x ∈ OMA.S_mo_291485.rightSocle R := by
-  let S := OMA.S_mo_291485.rightSocle R
+theorem idealSub {R : Type u} [Ring R] {x : R} (hx : x ∈ rightSocleIdeal R) :
+    x ∈ rightSocle R := by
+  let S := rightSocle R
   let T : TwoSidedIdeal R := TwoSidedIdeal.mk' (S : Set R) S.zero_mem
     (fun h1 h2 => S.add_mem h1 h2) (fun h => S.neg_mem h) (fun {x y} h => mull x h)
     (fun {x y} h => mulr S h y)
-  have h : OMA.S_mo_291485.rightSocleIdeal R ≤ T :=
+  have h : rightSocleIdeal R ≤ T :=
     TwoSidedIdeal.span_le.2 (fun y hy => by simpa [T] using hy)
   have := h hx
   simpa [T] using this
 
-theorem finLen {R : Type u} [Ring R] {s : R} (hs : s ∈ OMA.S_mo_291485.rightSocle R) :
+theorem finLen {R : Type u} [Ring R] {s : R} (hs : s ∈ rightSocle R) :
     IsNoetherian Rᵐᵒᵖ (Submodule.span Rᵐᵒᵖ ({s} : Set R)) ∧
       IsArtinian Rᵐᵒᵖ (Submodule.span Rᵐᵒᵖ ({s} : Set R)) := by
   have hss : IsSemisimpleModule Rᵐᵒᵖ
@@ -96,9 +97,9 @@ theorem finLen {R : Type u} [Ring R] {s : R} (hs : s ∈ OMA.S_mo_291485.rightSo
   have hle : Submodule.span Rᵐᵒᵖ ({s} : Set R) ≤
       ⨆ i ∈ {I : Submodule Rᵐᵒᵖ R | IsAtom I}, (id i : Submodule Rᵐᵒᵖ R) := by
     rw [Submodule.span_le, Set.singleton_subset_iff]
-    have : OMA.S_mo_291485.rightSocle R =
+    have : rightSocle R =
         ⨆ i ∈ {I : Submodule Rᵐᵒᵖ R | IsAtom I}, (id i : Submodule Rᵐᵒᵖ R) := by
-      unfold OMA.S_mo_291485.rightSocle
+      unfold rightSocle
       rw [sSup_eq_iSup]; rfl
     rw [← this]; exact hs
   have h1 : IsSemisimpleModule Rᵐᵒᵖ (Submodule.span Rᵐᵒᵖ ({s} : Set R)) :=
@@ -118,12 +119,12 @@ theorem alg2 {R : Type u} [Ring R] (a G r : R) (hG : G = a * (G * r)) :
       _ = a ^ (j + 1) * G * r ^ (j + 1) := by rw [pow_succ, pow_succ']; simp only [mul_assoc]
 
 theorem red2 {R : Type u} [Ring R]
-    (hN : ∀ x : R, IsNilpotent x → x ∈ OMA.S_mo_291485.rightSocle R) (a r : R) (m : ℕ)
+    (hN : ∀ x : R, IsNilpotent x → x ∈ rightSocle R) (a r : R) (m : ℕ)
     (hG0 : a ^ (m + 1) = a * (a ^ (m + 1) * r))
-    (hGS0 : a ^ (m + 1) ∈ OMA.S_mo_291485.rightSocle R) : a ∈ OMA.S_mo_291485.rightSocle R := by
+    (hGS0 : a ^ (m + 1) ∈ rightSocle R) : a ∈ rightSocle R := by
   obtain ⟨G, hGe⟩ : ∃ G, G = a ^ (m + 1) := ⟨_, rfl⟩
   have hG : G = a * (G * r) := by rw [hGe]; exact hG0
-  have hGS : G ∈ OMA.S_mo_291485.rightSocle R := by rw [hGe]; exact hGS0
+  have hGS : G ∈ rightSocle R := by rw [hGe]; exact hGS0
   have hcomm : a * G = G * a := by rw [hGe, ← pow_succ', pow_succ]
   obtain ⟨hNoe, _⟩ := finLen hGS
   have hMa : ∀ x ∈ Submodule.span Rᵐᵒᵖ ({G} : Set R),
@@ -185,13 +186,13 @@ theorem red2 {R : Type u} [Ring R]
   have hnil : IsNilpotent (a - (G * q) * a) :=
     alg a (G * q) m hff haf (by rw [← hGe]; exact hfG)
   have hb := hN _ hnil
-  have hfa : (G * q) * a ∈ OMA.S_mo_291485.rightSocle R := mulr _ (mulr _ hGS q) a
-  have := (OMA.S_mo_291485.rightSocle R).add_mem hb hfa
+  have hfa : (G * q) * a ∈ rightSocle R := mulr _ (mulr _ hGS q) a
+  have := (rightSocle R).add_mem hb hfa
   simpa using this
 
 theorem red {R : Type u} [Ring R]
-    (hN : ∀ x : R, IsNilpotent x → x ∈ OMA.S_mo_291485.rightSocle R) (a : R)
-    (ha : a * a ∈ OMA.S_mo_291485.rightSocle R) : a ∈ OMA.S_mo_291485.rightSocle R := by
+    (hN : ∀ x : R, IsNilpotent x → x ∈ rightSocle R) (a : R)
+    (ha : a * a ∈ rightSocle R) : a ∈ rightSocle R := by
   obtain ⟨_, hArt⟩ := finLen ha
   have hPanti : ∀ k : ℕ, Submodule.span Rᵐᵒᵖ ({a ^ (k + 1 + 2)} : Set R) ≤
       Submodule.span Rᵐᵒᵖ ({a ^ (k + 2)} : Set R) := by
@@ -222,26 +223,26 @@ theorem red {R : Type u} [Ring R]
     have e : a ^ (n + 1 + 2) = a * a ^ (n + 1 + 1) := pow_succ' a (n + 1 + 1)
     rw [← mul_assoc, ← e]
     exact hr
-  have hGS : a ^ (n + 1 + 1) ∈ OMA.S_mo_291485.rightSocle R := by
+  have hGS : a ^ (n + 1 + 1) ∈ rightSocle R := by
     have : a ^ (n + 1 + 1) = a * a * a ^ n := by
       rw [show n + 1 + 1 = 2 + n by ring, pow_add, pow_two]
     rw [this]; exact mulr _ ha _
   exact red2 hN a r (n + 1) hr' hGS
 
 theorem aux.{v} : ∀ (R : Type v) [Ring R],
-    (∀ x : R, IsNilpotent x → x ∈ OMA.S_mo_291485.rightSocle R) →
-    OMA.S_mo_291485.IsAbelianRing (OMA.S_mo_291485.rightSocleIdeal R).ringCon.Quotient := by
+    (∀ x : R, IsNilpotent x → x ∈ rightSocle R) →
+    IsAbelianRing (rightSocleIdeal R).ringCon.Quotient := by
   intro R _ hN
-  have hred : ∀ q : (OMA.S_mo_291485.rightSocleIdeal R).ringCon.Quotient, q * q = 0 → q = 0 := by
+  have hred : ∀ q : (rightSocleIdeal R).ringCon.Quotient, q * q = 0 → q = 0 := by
     intro q hq
     induction q using Quotient.inductionOn' with
     | h a =>
-      have h1 : (((a * a : R)) : (OMA.S_mo_291485.rightSocleIdeal R).ringCon.Quotient) =
-          ((0 : R) : (OMA.S_mo_291485.rightSocleIdeal R).ringCon.Quotient) := hq
-      have h2 : a * a ∈ OMA.S_mo_291485.rightSocleIdeal R :=
+      have h1 : (((a * a : R)) : (rightSocleIdeal R).ringCon.Quotient) =
+          ((0 : R) : (rightSocleIdeal R).ringCon.Quotient) := hq
+      have h2 : a * a ∈ rightSocleIdeal R :=
         (TwoSidedIdeal.mem_iff _ _).2 ((RingCon.eq _).1 h1)
       have h3 := red hN a (idealSub h2)
-      have h4 : a ∈ OMA.S_mo_291485.rightSocleIdeal R := TwoSidedIdeal.subset_span h3
+      have h4 : a ∈ rightSocleIdeal R := TwoSidedIdeal.subset_span h3
       exact (RingCon.eq _).2 ((TwoSidedIdeal.mem_iff _ _).1 h4)
   intro e he x
   have he' : e * e = e := he

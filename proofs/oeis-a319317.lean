@@ -1,4 +1,5 @@
 import OMAStatements.S_oeis_a319317
+open OMA.S_oeis_a319317
 
 namespace A319317
 
@@ -57,13 +58,13 @@ theorem gen3 (x : ℝ) (m : ℕ) : ∑ k ∈ range (3 ^ m), x ^ ds 3 k = (1 + x 
 
 /-! ### The two exponents in terms of digit sums (Legendre) -/
 
-theorem e3_eq (k : ℕ) : OMA.S_oeis_a319317.e3 k = padicValNat 3 (Nat.factorial k) := by
-  unfold OMA.S_oeis_a319317.e3
+theorem e3_eq (k : ℕ) : e3 k = padicValNat 3 (Nat.factorial k) := by
+  unfold e3
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   exact (padicValNat_def (Nat.factorial_ne_zero k)).symm
 
-theorem e4_eq (k : ℕ) : OMA.S_oeis_a319317.e4 k = padicValNat 2 (Nat.factorial k) / 2 := by
-  unfold OMA.S_oeis_a319317.e4
+theorem e4_eq (k : ℕ) : e4 k = padicValNat 2 (Nat.factorial k) / 2 := by
+  unfold e4
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hne := Nat.factorial_ne_zero k
   have h4 : (4 : ℕ) = 2 ^ 2 := by norm_num
@@ -74,7 +75,7 @@ theorem e4_eq (k : ℕ) : OMA.S_oeis_a319317.e4 k = padicValNat 2 (Nat.factorial
     omega
 
 theorem good_of_digits (k : ℕ) (h : ds 2 k + 2 ≤ ds 3 k) :
-    OMA.S_oeis_a319317.e3 k < OMA.S_oeis_a319317.e4 k := by
+    e3 k < e4 k := by
   rw [e3_eq, e4_eq]
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
@@ -272,7 +273,7 @@ end A319317
 
 theorem OMA.solution : type_of% @OMA.S_oeis_a319317.main := by
   have hsub : ∀ N : ℕ, (Finset.Icc 1 N).filter
-      (fun k => ¬ OMA.S_oeis_a319317.e3 k < OMA.S_oeis_a319317.e4 k) ⊆ A319317.bad N := by
+      (fun k => ¬ e3 k < e4 k) ⊆ A319317.bad N := by
     intro N k hk
     rw [Finset.mem_filter] at hk
     unfold A319317.bad
@@ -281,7 +282,7 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a319317.main := by
     by_contra hcon
     exact hk.2 (A319317.good_of_digits k (by omega))
   have hG : Filter.Tendsto (fun N : ℕ => (((Finset.Icc 1 N).filter
-      (fun k => ¬ OMA.S_oeis_a319317.e3 k < OMA.S_oeis_a319317.e4 k)).card : ℝ) / (N : ℝ))
+      (fun k => ¬ e3 k < e4 k)).card : ℝ) / (N : ℝ))
       Filter.atTop (nhds 0) := by
     apply tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds
       A319317.bad_ratio_tendsto
@@ -292,7 +293,7 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a319317.main := by
       exact Nat.cast_le.mpr (Finset.card_le_card (hsub N))
   refine ⟨?_, ?_, ?_⟩
   · have h1 : Filter.Tendsto (fun N : ℕ => (1 : ℝ) - (((Finset.Icc 1 N).filter
-        (fun k => ¬ OMA.S_oeis_a319317.e3 k < OMA.S_oeis_a319317.e4 k)).card : ℝ) / (N : ℝ))
+        (fun k => ¬ e3 k < e4 k)).card : ℝ) / (N : ℝ))
         Filter.atTop (nhds 1) := by
       have h := (tendsto_const_nhds (x := (1 : ℝ))).sub hG
       rw [sub_zero] at h
@@ -301,16 +302,16 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a319317.main := by
     filter_upwards [Filter.eventually_ge_atTop 1] with N hN
     have hNpos : (0 : ℝ) < N := by exact_mod_cast hN
     have hc := Finset.card_filter_add_card_filter_not (s := Finset.Icc 1 N)
-      (fun k => OMA.S_oeis_a319317.e3 k < OMA.S_oeis_a319317.e4 k)
+      (fun k => e3 k < e4 k)
     rw [Nat.card_Icc] at hc
     have hc' : (((Finset.Icc 1 N).filter
-        (fun k => OMA.S_oeis_a319317.e3 k < OMA.S_oeis_a319317.e4 k)).card : ℝ)
+        (fun k => e3 k < e4 k)).card : ℝ)
         + (((Finset.Icc 1 N).filter
-        (fun k => ¬ OMA.S_oeis_a319317.e3 k < OMA.S_oeis_a319317.e4 k)).card : ℝ) = N := by
+        (fun k => ¬ e3 k < e4 k)).card : ℝ) = N := by
       have h : ((Finset.Icc 1 N).filter
-          (fun k => OMA.S_oeis_a319317.e3 k < OMA.S_oeis_a319317.e4 k)).card
+          (fun k => e3 k < e4 k)).card
           + ((Finset.Icc 1 N).filter
-          (fun k => ¬ OMA.S_oeis_a319317.e3 k < OMA.S_oeis_a319317.e4 k)).card = N := by
+          (fun k => ¬ e3 k < e4 k)).card = N := by
         omega
       exact_mod_cast h
     rw [eq_div_iff hNpos.ne', sub_mul, div_mul_cancel₀ _ hNpos.ne']
@@ -321,9 +322,9 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a319317.main := by
     · intro N
       apply div_le_div_of_nonneg_right _ (Nat.cast_nonneg N)
       have h : ((Finset.Icc 1 N).filter
-          (fun k => OMA.S_oeis_a319317.e4 k < OMA.S_oeis_a319317.e3 k)).card
+          (fun k => e4 k < e3 k)).card
           ≤ ((Finset.Icc 1 N).filter
-          (fun k => ¬ OMA.S_oeis_a319317.e3 k < OMA.S_oeis_a319317.e4 k)).card := by
+          (fun k => ¬ e3 k < e4 k)).card := by
         apply Finset.card_le_card
         intro k hk
         rw [Finset.mem_filter] at hk ⊢
@@ -335,9 +336,9 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a319317.main := by
     · intro N
       apply div_le_div_of_nonneg_right _ (Nat.cast_nonneg N)
       have h : ((Finset.Icc 1 N).filter
-          (fun k => OMA.S_oeis_a319317.e4 k = OMA.S_oeis_a319317.e3 k)).card
+          (fun k => e4 k = e3 k)).card
           ≤ ((Finset.Icc 1 N).filter
-          (fun k => ¬ OMA.S_oeis_a319317.e3 k < OMA.S_oeis_a319317.e4 k)).card := by
+          (fun k => ¬ e3 k < e4 k)).card := by
         apply Finset.card_le_card
         intro k hk
         rw [Finset.mem_filter] at hk ⊢
