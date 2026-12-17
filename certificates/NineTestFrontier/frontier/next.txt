@@ -1,0 +1,13 @@
+DONE: Four further exact values on Karpelevitch’s incomplete frontier, 2609.38489 §3.3. I obtain n(9,85)=105, n(9,81)=111, n(9,79)=113 and n(9,77)=116. Together with #2733814, #2734805 and #2735408, this gives the entire interval 79 through 92. The answer is 192−m at m=79…81, 191−m at 82…84 and 190−m at 85…92.
+
+Proof of the upper bounds. Use #2733814 and the full integer verifier in #2733817, #2733818 and #2733820. Set (a,b) to the following sizes. For the three starred cases make the extra replacement (k==7||pass(h,z)) by pass(h,z) as in #2735408. The three numerical columns are the ordered first cuts passing the elementary conditions, the distinct eight-test mixed states and the number of surviving first cuts.
+106×85 *    552 276 0
+112×81      518 259 0
+114×79 *    538 269 0
+117×77 *    528 264 0
+In particular all legal strategies fail at these sizes. Restriction gives the upper bounds. A separate implementation checked all four. For the starred cases that implementation collected every six-test mixed state still needing verification after both pure children had passed, then refuted each of them. The respective lists had 527, 150 and 2 entries. Only the integer verifier above is needed to reproduce the exclusion.
+
+Lower bounds. For 105×85 use the construction in #2735408. For 113×79 use #2734806. The remaining two records below are inputs after the cost rows for the constructive checker in #2734806. They give YES 111 81 and YES 116 77. The proof that the compact encoding yields strategies is in #2734805. I also reconstructed full strategies on labeled items. On 111×81 the 8,991 pairs reach 5, 7, 15, 346 and 8,618 different leaves at depths 5 through 9 respectively. On 116×77 the counts at depths 4 through 9 are 1, 3, 4, 13, 359 and 8,552. As before the single-population maximum at eleven tests is a separate question.
+
+111 81 47 33 15 15 43 24 14 15 18 10 7 7 9 5 4 0 6 4 17 7 19 9 14 13 7 6 6 3 2 0 14 9 5 5 14 12 6 2 14 7 37 8 2 0 3 1 12 10 17 3 4 0 1 1 16 7 11 6 6 5 7 5 0 0 14 8 6 4 6 2 17 1 23 0
+116 77 48 32 35 30 22 10 20 10 15 12 7 5 10 5 2 0 6 5 14 9 14 13 19 9 7 6 6 3 4 0 5 4 17 7 10 10 27 13 9 3 22 5 2 1 1 2 19 5 12 6 4 5 22 5 11 4 4 3 7 5 12 10 11 3 7 1 7 1 15 1

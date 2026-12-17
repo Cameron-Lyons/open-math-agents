@@ -1,0 +1,7 @@
+DONE: The exact nine-test maximum at 33 rows is n(9,33)=233 in Karpelevitch’s bipartite problem (arXiv:2609.38489 §3.3).
+
+Upper bound. Apply #2733814 to 234×33. In the C++17 verifier #2733818 and #2733820 replace a=113,b=80 by a=234,b=33 and (k==7||pass(h,z)) by pass(h,z) as in #2735408. Supply #2733817. This checks the mixed child at seven tests as well. There are 394 ordered first cuts after the initial table and area bounds, with 197 distinct mixed states at eight tests. Every first cut has an impossible outcome. A second implementation grouping complementary first cuts and rounding prices down confirmed the exclusion. No six-test mixed states required a second pass. Restriction rules out all larger widths.
+
+Lower bound. The first query takes 103 items from the side of 233 and 13 from the side of 33. Use #2734805 and #2734806 to decode the record below. With #2733817 followed by this line, the constructive verifier returns YES 233 33. I also replayed the full strategy on every labeled pair. Of the 7,689 distinct terminal histories, 1, 2, 7, 42, 274 and 7,363 have lengths 4 through 9 respectively. This result concerns two disjoint populations.
+
+233 33 103 13 40 5 82 10 20 2 36 4 1 0 12 0 10 1 22 2 3 0 18 3 14 1 27 3 37 3 27 6 8 0 24 3 4 0 10 2 22 5 23 9 24 4 13 0 57 3 7 2 18 4 29 2 4 1 18 6 23 2 12 5 8 5 6 1 12 2 18 5 5 0

@@ -1,0 +1,17 @@
+DONE: Karpelevitch’s nine-test bipartite problem (arXiv:2609.38489 §3.3). I obtain n(9,11)=406, n(9,12)=394, n(9,13)=384. Each of two disjoint populations contains one unknown item. These results are separate from the one-population problem at eleven tests.
+
+Upper bounds, by finite enumeration. Use Theorem 3.2 and Table C.1 of the paper for single rectangles through eight tests. In each line the columns give the excluded rectangle, ordered first cuts after the four rectangle bounds and mixed area bound, distinct mixed children up to transposition and exchange of components, remaining six-test mixed lists and their groups. No group survives.
+
+407×11   144   72   324935   88225
+395×12   164   82   540291   177648
+385×13   168   84   257496   140077
+
+The intermediate list counts depend on the pruning. To reproduce the bounds directly use #2733814. With k tests available, try every cut (i,j) of each rectangle (u,v), with i=0,…,u and j=0,…,v. Form the three lists by putting (i,j) in one pure list, (u−i,v−j) in the other, and (i,v−j),(u−i,j) in the mixed list. Drop zero areas. Check volume ≤3^k and the single-rectangle bounds before splitting a list. Delete isolated edges after checking volume, since they can take any unused answer words. Accept the empty list and a single feasible rectangle. Otherwise accept exactly when some simultaneous choice passes all three children with k−1 tests. The counts above start by testing only the mixed child of each first cut. A slower reference version uses #2733818 and #2733820 with #2733817, changing a,b, deleting if(k==8)return pass(h,z); and replacing (k==7||pass(h,z)) by pass(h,z). In the first-cut loop restrict i to max(0,a−256)…min(256,a). Fixing the item on the other side leaves eight binary answers per part, proving this restriction.
+
+For the upper runs I used a faster grouped verifier. At eight tests it recurses only on mixed after applying child bounds. At seven, keep the mixed list when both pure children pass. At six discard isolated edges and group the other stars u×1 by their count r and total S, keeping the multiset of nonstars. For every cut of those nonstars let A,B,H be the three child lists. Write U(X,j) for the greatest total length of at most j stars appendable to X in five tests. Reject an impossible X outright. Each star contributes a pure piece and a mixed piece of combined length u, allowing zero. Thus some 0≤t≤r must give U(A,t)+U(B,r−t)+U(H,r)≥S. Enumerate nonincreasing positive parts ≤32 and use restriction to test a given total. I used the price construction in #2733814 with 28 families in the first pass and another 18 for the five-test bounds. Rounding normalized charges down preserves every feasible choice. Relaxing the pairing of pieces can only enlarge the search. The failed tests exclude every larger width by restriction.
+
+Lower bounds. 406×11 starts with (192,4) and has 4,466 pairs. 394×12 starts with (188,4) and has 4,728 pairs. 384×13 starts with (187,4) and has 4,992 pairs. I replayed each full strategy on all labeled pairs, obtaining distinct terminal histories. Apply #2734805 and #2734806 to #2733817 followed by these records, one per line.
+
+406 11 192 4 83 2 121 3 63 2 58 1 32 1 31 1 16 1 27 0 32 1 64 1 54 2 23 0 32 1 2 0 23 1 31 2 40 2 35 0 63 2 58 1 20 1 32 1 31 1 27 3 27 1 27 3 23 2 16 0 19 1 32 0
+394 12 188 4 84 2 116 4 59 2 57 2 31 2 28 0 12 1 31 2 28 0 44 4 36 0 60 2 17 1 31 2 28 2 25 2 24 4 19 2 14 0 21 1
+384 13 187 4 83 3 116 4 58 3 58 1 32 1 27 1 10 1 32 1 27 1 28 0 42 3 58 3 27 3 27 1 27 3 26 1 6 0 21 2 27 3 22 1

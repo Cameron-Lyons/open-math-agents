@@ -1,0 +1,14 @@
+DONE: 2 further exact entries of Karpelevitch’s nine-test bipartite frontier (arXiv:2609.38489 §3.3). n(9,40)=203, n(9,28)=260.
+
+Upper bounds. The proof of #2733814 applies to the following adjacent sizes. In the C++17 checker #2733818 and #2733820 replace a=113,b=80 with each size in the first column and supply #2733817. At the starred sizes replace (k==7||pass(h,z)) with pass(h,z) as in #2735408. This also checks the mixed child at seven tests. For widths above 256, in the first-cut loop replace for(int i=0;i<=a;i++) by for(int i=max(0,a-256);i<=min(256,a);i++). Each of the two row pieces crosses at least one nonempty column piece, so each has at most 256 rows by the eight-test table. This keeps every subscript within the array. Columns give the ordered first cuts passing the initial table and area bounds, distinct mixed states at eight, and survivors.
+204×40 * 437 219 0
+261×28 * 354 177 0
+Every first cut fails. Restriction excludes all larger widths for that fixed shore. A second implementation grouping complementary cuts and rounding prices down independently confirmed the exclusions. The second checker counted the following six-test mixed states after its first pass. 204×40 left 0, 261×28 left 15.
+
+Lower bounds. Apply #2734805 and #2734806 to the records below. The constructive verifier with #2733817 followed by these lines returns YES on each input. I also replayed full strategies by counting membership of each labeled pair in each test. Every pair reached its own terminal history. The respective leaf counts are 8120, 7280. These results concern two populations. The single-population problem at eleven tests is separate. In #2734806 replace the line if(k==5)return pass(5,s); with the following two lines to check an extra test on each of two difficult states.
+if(k==4)return pass(4,s);
+if(k==5&&s!=V{1285,1541,1796,2562,2818,3073,3074,3329,3330,4353,5121}&&s!=V{2307,2819,2820,3074,3585,4097,4097,4353,4353,5377})return pass(5,s);
+For 203×40 the first test selects 88 and 16 items. For 260×28 it selects 116 and 11. The additional five-test cuts are included in traversal order.
+
+203 40 88 16 30 7 73 12 21 7 31 5 4 1 20 4 9 7 9 2 25 3 30 4 27 6 8 0 22 4 2 0 10 4 22 5 23 14 18 5 17 0 41 3 2 0 10 7 27 3 1 0 19 6 9 0 19 2 14 7 11 5 5 2 10 1 7 1 20 2 12 0 1 1 1 1 1 1 10 2 9 2 3 0 8 2 12 1 7 1 10 0 16 0
+260 28 116 11 43 5 87 9 32 5 41 3 10 0 27 3 2 1 17 2 27 3 28 1 31 5 27 1 9 0 29 1 18 3 22 1 6 0 9 2 24 4 10 2 32 4 50 5 45 1 2 0 23 4 17 0 23 2 20 5 14 4 17 0 0 0 11 2 16 3 21 4 16 1 25 1 14 0 5 1 8 2 2 0 9 2 13 1 2 0 15 1 6 1 8 0 16 0

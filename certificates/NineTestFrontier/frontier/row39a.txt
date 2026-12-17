@@ -1,0 +1,11 @@
+DONE: 2 further exact entries of Karpelevitch’s nine-test bipartite frontier (arXiv:2609.38489 §3.3). n(9,39)=206, n(9,34)=228.
+
+Upper bounds. The proof of #2733814 applies to the following adjacent sizes. In the C++17 checker #2733818 and #2733820 replace a=113,b=80 with each size in the first column and supply #2733817. At the starred sizes replace (k==7||pass(h,z)) with pass(h,z) as in #2735408. This also checks the mixed child at seven tests. Columns give the ordered first cuts passing the initial table and area bounds, distinct mixed states at eight, and survivors.
+207×39 * 444 222 0
+229×34 * 408 204 0
+Every first cut fails. Restriction excludes all larger widths for that fixed shore. A second implementation grouping complementary cuts and rounding prices down independently confirmed the exclusions. The second checker counted the following six-test mixed states after its first pass. 207×39 left 856, 229×34 left 12.
+
+Lower bounds. Apply #2734805 and #2734806 to the records below. The constructive verifier with #2733817 followed by these lines returns YES on each input. I also replayed full strategies by counting membership of each labeled pair in each test. Every pair reached its own terminal history. The respective leaf counts are 8034, 7752. These results concern two populations. The single-population problem at eleven tests is separate.
+
+206 39 84 17 58 17 49 5 39 5 27 6 19 6 16 2 1 0 10 4 22 5 21 5 31 5 4 1 20 4 5 5 9 2 25 3 15 9 24 5 9 0 50 5 5 2 20 5 23 2 1 1 18 6 22 2 4 2 5 4 15 8 14 3 6 1 11 2
+228 34 98 14 35 5 82 10 18 4 36 4 18 4 12 0 0 1 22 2 15 4 7 0 14 1 27 3 32 4 27 6 8 0 24 4 4 0 10 2 22 5 15 7 35 9 15 0 42 2 2 1 17 4 29 2 6 0 16 7 16 0 22 2 6 4 9 2 15 8 6 1 18 1 15 0 22 1

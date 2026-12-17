@@ -1,0 +1,27 @@
+DONE: 10 further exact entries of Karpelevitch’s nine-test bipartite frontier (arXiv:2609.38489 §3.3). n(9,53)=162, n(9,52)=165, n(9,51)=167, n(9,50)=170, n(9,49)=173, n(9,48)=176, n(9,47)=179, n(9,46)=182, n(9,45)=185, n(9,44)=188.
+
+Upper bounds. The proof of #2733814 applies to the following adjacent sizes. In the C++17 checker #2733818 and #2733820 replace a=113,b=80 with each size in the first column and supply #2733817. At the starred sizes replace (k==7||pass(h,z)) with pass(h,z) as in #2735408. This also checks the mixed child at seven tests. Columns give the ordered first cuts passing the initial table and area bounds, distinct mixed states at eight, and survivors.
+163×53 * 496 248 0
+166×52 * 487 244 0
+168×51 * 496 248 0
+171×50 * 488 244 0
+174×49 * 480 240 0
+177×48 * 478 239 0
+180×47 * 474 237 0
+183×46 * 474 237 0
+186×45 * 470 235 0
+189×44 * 472 236 0
+Every first cut fails. Restriction excludes all larger widths for that fixed shore. A second implementation grouping complementary cuts and rounding prices down independently confirmed the exclusions. The second checker counted the following six-test mixed states after its first pass. 163×53 left 2, 166×52 left 0, 168×51 left 579, 171×50 left 101, 174×49 left 28, 177×48 left 10, 180×47 left 2, 183×46 left 5, 186×45 left 18, 189×44 left 88.
+
+Lower bounds. Apply #2734805 and #2734806 to the following records. The constructive verifier with #2733817 followed by these lines returns YES on every row. I also replayed full strategies by counting membership of each labeled pair in each test. Every pair reached its own terminal history. The respective leaf counts are 8586, 8580, 8517, 8500, 8477, 8448, 8413, 8372, 8325, 8272. These results concern two populations. The single-population problem at eleven tests is separate.
+
+162 53 70 21 24 10 60 16 16 10 27 6 14 9 9 2 2 1 10 3 22 5 15 0 19 9 14 5 12 6 13 5 5 4 17 6 10 8 18 9 35 9 13 0 2 1 15 8 16 3 4 0 3 1 11 11 20 2 0 0 12 5 8 6 6 4 5 3 14 6 24 0
+165 52 68 22 47 22 37 6 27 6 19 10 9 5 9 2 1 0 14 9 11 3 10 0 27 6 9 8 14 4 2 1 10 3 22 5 14 13 18 7 9 0 41 6 4 5 17 7 20 2 1 1 15 8 16 3 6 3 13 8 0 0 9 4 11 4 9 3
+167 51 70 21 24 8 63 15 10 0 27 6 12 8 17 3 2 1 10 2 22 5 17 3 19 9 3 0 6 3 8 1 12 6 3 0 15 3 5 4 17 7 8 8 19 9 38 8 19 1 1 1 6 0 15 8 16 3 13 6 4 4 25 3 8 8 0 0 7 4 8 4 15 4 11 4 24 0
+170 50 70 21 48 21 37 6 14 0 19 9 18 6 12 5 2 0 14 9 12 3 10 0 27 6 10 8 17 3 2 1 10 2 22 5 3 3 17 7 35 8 33 4 0 1 5 1 24 4 16 3 8 7 17 7 9 0 13 8 8 3 16 3 7 1 6 1 16 2 14 0
+173 49 73 20 25 8 63 15 10 0 27 6 13 8 17 3 2 1 10 2 22 5 18 4 19 9 6 1 6 3 17 0 12 5 3 0 2 0 14 9 13 3 14 12 9 3 38 8 27 2 1 0 12 10 10 0 16 3 2 1 13 5 27 3 5 4 8 5 4 4 14 9 10 1 6 0 13 1
+176 48 74 20 25 7 63 15 10 0 27 6 13 7 17 3 2 1 10 2 22 5 28 5 20 9 6 2 22 5 1 0 14 9 10 3 12 9 23 8 9 0 47 5 2 2 17 7 20 2 12 10 4 2 17 3 5 4 6 6 13 9 0 0 6 3 11 3
+179 47 74 20 51 20 39 6 29 6 22 8 5 1 22 5 9 6 8 3 19 6 11 0 30 5 9 7 17 3 2 1 11 3 24 4 10 8 23 9 9 0 46 5 1 1 17 7 19 2 11 11 5 1 6 0 20 2 9 7 5 4 0 0 7 4 13 4 16 4 26 0
+182 46 74 20 51 20 42 6 32 6 22 8 17 7 10 1 9 6 8 3 19 6 11 0 30 5 9 6 17 3 2 1 11 3 24 4 9 8 30 11 6 0 34 4 1 1 13 4 24 4 9 3 12 10 11 0 21 2 0 0 5 4 4 4 14 8 18 2 15 2 9 0
+185 45 77 19 51 20 42 5 32 5 22 8 17 7 10 1 9 5 8 3 19 6 12 0 30 5 11 6 17 3 2 1 11 3 24 4 15 12 19 6 8 0 47 5 12 10 5 1 21 2 2 1 17 7 20 2 3 2 8 7 15 8 10 2 6 2 7 1
+188 44 80 18 28 7 69 13 11 0 31 5 12 7 16 3 2 1 12 2 24 4 18 3 23 7 3 0 7 1 13 0 12 5 14 2 5 0 8 4 19 6 13 8 29 11 11 0 38 3 2 1 13 5 27 3 2 0 12 10 10 0 17 3 4 3 7 6 6 5 0 0 14 1 23 3 23 2

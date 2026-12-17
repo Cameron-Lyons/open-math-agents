@@ -1,0 +1,16 @@
+DONE: Further exact entries on the incomplete nine-test frontier, arXiv:2609.38489 §3.3. The input is one hidden item on each of two disjoint sides. Each adaptive test returns the number of hidden items selected.
+n(9,92) = 98.
+n(9,90) = 100.
+n(9,89) = 101.
+n(9,88) = 102.
+n(9,83) = 108.
+
+In particular the lower bound 97 for the 92 side in the September search snapshot can be improved by one. For that strategy the first cut is 42,37. Three consecutive answers of 1 give eight rectangles of sizes 31×2, 24×1, 19×7, 18×7, 16×7, 15×2, 12×11 and 9×9. The positive certificate includes a successful cut at this difficult state.
+
+Upper bounds. Use the proof and complete integer verifier in #2733814, #2733817, #2733818 and #2733820. In the source change only the declaration int a=113,b=80; to use the successive pairs 99×92, 101×90, 102×89, 103×88, 109×83. In that order there are 522, 528, 532, 536, 532 ordered first cuts after the individual eight-test bounds and the area bound on the mixed child. Zero survive in each case. Restricting a strategy proves the upper bounds. A second calculation with normalized weights rounded down and separate orientation choices gives the same exclusions.
+
+Lower bounds. The next note supplies a positive certificate for 98×92, 100×90, 101×89, 102×88, 108×83. Apply each specified cut, giving the three children described in #2733814. At a history with ≤8 tests check every rectangle against Theorem 3.2, Table C.1, and the total area against 3^k. Remove zeros and unit rectangles. This is exact here. For u removed unit pairs, pad a solution for the rest by empty tests to depth k. The volume check leaves u unused ternary words. Assign one per unit pair and at each node include as many endpoints as its next digit. This is possible simultaneously, as all such pairs have disjoint vertices. A single remaining rectangle at k≤8 is solvable by the same table.
+
+At k=5 use pass from the verifier. At this and all smaller budgets it tests all three outcomes. The only positive shortcuts are the empty or one-rectangle cases after the volume and table checks. Thus every positive answer yields an actual strategy by induction. At higher levels all cuts on multisets are supplied. We omit a cut only at one of the justified base cases.
+
+Separately I built full labeled decision trees with no table lookups during replay. The numbers of different terminal words were 9016, 9000, 8989, 8976, 8964, respectively. The final four lines of the next note also prove attainability of 103×87, 104×86, 109×82, 113×79 by the same method. I make no optimality claim here for those four cases. These results concern the bipartite frontier. They leave the complete-graph question at eleven tests open.

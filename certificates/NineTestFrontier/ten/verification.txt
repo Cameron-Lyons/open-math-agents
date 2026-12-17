@@ -1,0 +1,33 @@
+$ python3 -B check.py --full --jobs 3
+Verified 130 exclusions, 4758 first cuts, 27108 distinct six-test lists.
+Excluded 95 x 95 with 146 mixed lists and 1 six-test lists.
+Excluded 104 x 87 with 270 mixed lists and 0 six-test lists.
+Excluded 103 x 88 with 268 mixed lists and 0 six-test lists.
+Excluded 112 x 81 with 259 mixed lists and 0 six-test lists.
+Excluded 108 x 84 with 264 mixed lists and 0 six-test lists.
+Excluded 102 x 89 with 266 mixed lists and 0 six-test lists.
+Excluded 101 x 90 with 264 mixed lists and 0 six-test lists.
+Excluded 100 x 91 with 262 mixed lists and 0 six-test lists.
+Excluded 99 x 92 with 261 mixed lists and 0 six-test lists.
+Excluded 96 x 94 with 277 mixed lists and 24 six-test lists.
+Excluded 97 x 93 with 276 mixed lists and 142 six-test lists.
+Verified all 11 required nine-test exclusions.
+Replayed 843 instructions on 26,244 pairs with 16,129 queries.
+Leaf depth and frequency [(6, 9), (7, 16), (8, 33), (9, 875), (10, 25311)]
+5616 three-test lists and 44 price trees.
+4 tests, 54 shapes, 292 distinct normalized inequalities.
+5 tests, 169 shapes, 173 distinct normalized inequalities.
+6 tests, 531 shapes, 100 distinct normalized inequalities.
+7 tests, 1669 shapes, 53 distinct normalized inequalities.
+8 tests, 5226 shapes, 45 distinct normalized inequalities.
+798 first cuts, 3466 second-cut pairs, 1735 distinct lists after 11.
+Excluded 250 lists at eight tests.
+Excluded 500 lists at eight tests.
+Excluded 750 lists at eight tests.
+Excluded 1000 lists at eight tests.
+Excluded 1250 lists at eight tests.
+Excluded 1500 lists at eight tests.
+Excluded 1735 lists at eight tests.
+Checked 3099393 cuts passing the seven-test prices. 2354 needed the longer search.
+EXCLUDED 163 x 163 in ten tests.
+Full check passed. The ten-test square threshold is 162.

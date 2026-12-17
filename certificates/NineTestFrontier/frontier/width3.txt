@@ -1,0 +1,85 @@
+DONE: n(9,80)=112 (3/4). First part of the complete verifier. Concatenate the two code blocks with a newline. The jth column of C[k] has bound cap[k][j], with column 0 reserved for area. The rectangle code is 256 max(a,b)+min(a,b) for nonempty rectangles and 0 otherwise. The table F is from Table C.1.
+
+#include <algorithm>
+#include <string>
+#include <iostream>
+#include <map>
+#include <vector>
+#include <cassert>
+#include <ctime>
+using namespace std;
+using V=vector<int>;
+V F[]={{1},{2},{4,3},{8,7,5,4},{16,15,12,10,9,7},
+{32,31,27,24,22,19,17,15,14,12,11},
+{64,63,58,54,50,46,42,38,36,33,31,29,27,25,24,22,21,20,19},
+{128,127,121,116,109,104,97,91,87,82,77,73,69,66,63,60,58,55,53,51,49,47,45,43,41,40,38,37,36,35,34,33},
+{256,255,248,242,231,225,214,206,198,189,182,174,168,161,155,150,144,139,135,130,126,122,118,115,111,108,105,102,100,97,94,92,89,87,85,83,81,79,77,76,74,72,71,69,68,66,65,64,62,61,60,59,58,57,56}};
+V B[10],C[9][70000],cap[10];
+map<V,bool>M[10];
+int area(int t){return t/256*(t%256);}
+int code(int a,int b){if(a<b)swap(a,b);return b?a*256+b:0;}
+bool pass(int,V);
+struct Act{int a,b,c,d;V w;};
+map<int,vector<Act>> A[10];
+V score(int h,int a,int b,int c,int d){
+ V w;
+ for(int i:{a,b})for(int t:C[h][i])w.push_back(t);
+ for(int j=0;j<int(cap[h].size());j++)
+  w.push_back(C[h][c][j]+C[h][d][j]);
+ if(h>=3&&h<=6)for(int j=1;j<int(cap[h].size());j+=2)
+  w.push_back(C[h][a][j]+C[h][b][j]+C[h][c][j+1]+C[h][d][j+1]);
+ return w;
+}
+vector<Act>& acts(int k,int r){
+ auto &v=A[k][r];
+ if(!v.empty())return v;
+ int h=k-1,u=r/256,t=r%256;
+ for(int p=0;p<=u;p++)for(int q=0;q<=t;q++){
+  int a=code(p,q),b=code(u-p,t-q),c=code(p,t-q),d=code(u-p,q);
+  if(C[h][a].empty()||C[h][b].empty()||C[h][c].empty()||C[h][d].empty())continue;
+  if(area(c)+area(d)>cap[h][0]||(k<=6&&!pass(h,{c,d})))continue;
+  v.push_back({a,b,c,d,score(h,a,b,c,d)});
+ }
+ return v;
+}
+long long visits[10],n[10];
+bool pass(int k,V s){
+ int vol=0;
+ for(int t:s)vol+=area(t);
+ if(vol>cap[k][0])return false;
+ sort(s.begin(),s.end());
+ s.erase(s.begin(),upper_bound(s.begin(),s.end(),257));
+ if(s.size()<=1)return true;
+ auto &cache=M[k];if(cache.count(s))return cache.at(s);
+ ++n[k];
+ V S=s;
+ sort(S.begin(),S.end(),[](int x,int y){return area(x)>area(y);});
+ int l=S.size(),h=k-1;
+ V U;
+ for(int t=0;t<3;t++)U.insert(U.end(),cap[h].begin(),cap[h].end());
+ if(k>=4&&k<=7)U.insert(U.end(),cap[k].begin()+1,cap[k].end());
+ int D=U.size();
+ vector<vector<Act*>> L(l);
+ vector<V> room(l+1,U),sum(l+1,V(D));
+ for(int i=l-1;i>=0;i--){
+  V low(D,100000000);
+  for(auto &a:acts(k,S[i])){
+   if(!i&&a.a>a.b)continue;
+   L[i].push_back(&a);
+   for(int j=0;j<D;j++)low[j]=min(low[j],a.w[j]);
+  }
+  for(int j=0;j<D;j++){
+   room[i][j]=room[i+1][j]-low[j];
+   if(room[i][j]<0)return (cache[s]=false);
+  }
+ }
+ int best=0;
+ for(int j=0;j<D;j++)if(U[j]&&(long long)room[0][j]*U[best]<(long long)room[0][best]*U[j])best=j;
+ for(int i=0;i<l;i++){
+  auto &z=L[i];
+  z.erase(remove_if(z.begin(),z.end(),[&](Act *x){
+   for(int j=0;j<D;j++)if(x->w[j]>room[0][j]+room[i+1][j]-room[i][j])return true;
+   return false;
+  }),z.end());
+  sort(z.begin(),z.end(),[&](Act*x,Act*y){return x->w[best]<y->w[best];});
+ }
