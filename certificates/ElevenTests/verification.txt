@@ -1,0 +1,67 @@
+$ python3 -B check.py --full --jobs 3
+The nine-test exclusions below are sorted by smaller side.
+
+Verified 130 exclusions, 4758 first cuts, 27108 distinct six-test lists.
+Excluded 130 x 69 with 255 mixed lists and 0 six-test lists.
+Excluded 128 x 70 with 261 mixed lists and 0 six-test lists.
+Excluded 125 x 72 with 257 mixed lists and 0 six-test lists.
+Excluded 123 x 73 with 262 mixed lists and 0 six-test lists.
+Excluded 122 x 74 with 256 mixed lists and 0 six-test lists.
+Excluded 120 x 75 with 262 mixed lists and 4 six-test lists.
+Excluded 119 x 76 with 256 mixed lists and 0 six-test lists.
+Excluded 117 x 77 with 264 mixed lists and 2 six-test lists.
+Excluded 116 x 78 with 260 mixed lists and 0 six-test lists.
+Excluded 114 x 79 with 269 mixed lists and 150 six-test lists.
+Excluded 113 x 80 with 264 mixed lists and 0 six-test lists.
+Excluded 112 x 81 with 259 mixed lists and 0 six-test lists.
+Excluded 110 x 82 with 271 mixed lists and 6 six-test lists.
+Excluded 109 x 83 with 266 mixed lists and 0 six-test lists.
+Excluded 108 x 84 with 264 mixed lists and 0 six-test lists.
+Excluded 106 x 85 with 276 mixed lists and 527 six-test lists.
+Excluded 105 x 86 with 273 mixed lists and 2 six-test lists.
+Excluded 104 x 87 with 270 mixed lists and 0 six-test lists.
+Excluded 103 x 88 with 268 mixed lists and 0 six-test lists.
+Excluded 102 x 89 with 266 mixed lists and 0 six-test lists.
+Excluded 101 x 90 with 264 mixed lists and 0 six-test lists.
+Excluded 100 x 91 with 262 mixed lists and 0 six-test lists.
+Excluded 99 x 92 with 261 mixed lists and 0 six-test lists.
+Excluded 95 x 95 with 146 mixed lists and 1 six-test lists.
+Verified all 24 required nine-test exclusions.
+Verified 40,605 adaptive queries and 53,956 distinct reply words.
+The first test selects 192 of 329 items. Eleven tests suffice.
+One population, 1 tests, at most 2.
+One population, 2 tests, at most 3.
+One population, 3 tests, at most 5.
+One population, 4 tests, at most 8.
+One population, 5 tests, at most 13.
+One population, 6 tests, at most 22.
+One population, 7 tests, at most 38.
+One population, 8 tests, at most 65.
+One population, 9 tests, at most 112.
+One population, 10 tests, at most 192.
+5616 three-test lists and 44 price trees.
+4 tests, 54 shapes, 292 distinct normalized inequalities.
+5 tests, 169 shapes, 173 distinct normalized inequalities.
+6 tests, 531 shapes, 100 distinct normalized inequalities.
+7 tests, 1669 shapes, 53 distinct normalized inequalities.
+8 tests, 5226 shapes, 45 distinct normalized inequalities.
+Opening 192 + 138, 3288 cut pairs.
+Opening 191 + 139, 1120 cut pairs.
+Opening 190 + 140, 285 cut pairs.
+Opening 189 + 141, 26 cut pairs.
+19722 second cuts, 4719 third-cut pairs, 3764 distinct lists after 111.
+Rejected 500 of 3764 lists.
+Rejected 1000 of 3764 lists.
+Rejected 1500 of 3764 lists.
+Rejected 2000 of 3764 lists.
+Rejected 2500 of 3764 lists.
+Rejected 3000 of 3764 lists.
+Rejected 3500 of 3764 lists.
+Rejected all 3764 lists. 5190511 cuts passed the seven-test price check.
+The deeper filter handled 395 cuts.
+EXCLUDED 330 items in eleven tests.
+Full check passed. The eleven-test maximum is 329.
+
+A separate build using the undefined behavior sanitizer gave the same
+upper-bound transcript. A replay from a clean copy matched the lower
+and upper checks. The rectangle verification used the files included here.
