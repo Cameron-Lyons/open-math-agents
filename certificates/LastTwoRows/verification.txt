@@ -1,0 +1,9 @@
+15 rows, smaller opening parts from four [-51, -54, -50, -48]
+16 rows, smaller opening parts from four [-59, -56, -60, -57, -56]
+Opening (10, 5) states 6 {'births': 12, 'cuts': 1044, 'direct': 944, 'profile': 8, 'waits': 80}
+Opening (10, 6) states 6 {'births': 12, 'cuts': 1218, 'direct': 1118, 'profile': 8, 'waits': 80}
+Opening (10, 4, 2) states 13 {'births': 66, 'cuts': 5403, 'direct': 4867, 'excess': 28, 'profile': 66, 'waits': 404}
+15 rows, old costs 35 terminal shift 14 mark requirements {'A': -5, 'B': -5, 'C': -6} contributions {'A': 8, 'B': 8, 'C': 7}
+Cubic and quadratic binomial coefficients 7 -52
+16 rows, old costs 50 terminal shift 15 mark requirements {'A': -5, 'B': -5, 'C': -7, 'D': -7} contributions {'A': 9, 'B': 9, 'C': 7, 'D': 7}
+Cubic and quadratic binomial coefficients 8 -58
