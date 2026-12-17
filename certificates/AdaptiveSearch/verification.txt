@@ -1,0 +1,49 @@
+Full verification in Lean 4.33.1 with Mathlib 0df444a360eaa60ab8c11dca51a86af692955474
+Checked before sealing the file manifest.
+
+The recursive definition matches the supplied statement verbatim.
+Reconstructed the 192 by 137 strategy from damred's 329 tables.
+Regenerated AllTests.lean byte for byte, with 10,565 cut proofs.
+Matched all 4,416 first divisions in openings.csv.
+Through nine tests, 22,950 transfer cases and 503,963 positive moves.
+Through eight tests, 131 roots, 172,848 pairs and 115,148 queries.
+Used 2,693 of 2,693 earlier instructions.
+Nine tests, 95 roots and 709,992 pairs.
+Ten tests, with two independent label replays
+  162 by 162 with 843 cuts, 16,129 queries, 26,244 pairs, first 70 + 64
+  170 by 155 with 1,009 cuts, 16,157 queries, 26,350 pairs, first 72 + 63
+  171 by 154 with 1,024 cuts, 16,154 queries, 26,334 pairs, first 73 + 62
+  172 by 153 with 908 cuts, 16,096 queries, 26,316 pairs, first 74 + 61
+  192 by 137 with 967 cuts, 15,409 queries, 26,304 pairs, first 107 + 84
+Total 231 group strategies, 1,014,388 pairs and 656,342 queries.
+m=9 k=9 loss at least 69, previous loss at most 65, gap 4
+m=10 k=9 loss at least 84, previous loss at most 80, gap 4
+m=9 k=10 loss at least 96, previous loss at most 85, gap 11
+m=10 k=10 loss at least 110, previous loss at most 107, gap 3
+m=9 k=11 loss at least 126, previous loss at most 110, gap 16
+m=10 k=11 loss at least 144, previous loss at most 137, gap 7
+m=9 k=53 loss at least 19752, previous loss at most 4801, gap 14951
+m=10 k=53 loss at least 33182, previous loss at most 19753, gap 13429
+m=9 k=54 loss at least 20980, previous loss at most 4999, gap 15981
+m=10 k=54 loss at least 35360, previous loss at most 35015, gap 345
+m=9 k=55 loss at least 21957, previous loss at most 5200, gap 16757
+m=10 k=55 loss at least 36947, previous loss at most 36854, gap 93
+m=9 k=200 loss at least 1254312, previous loss at most 76782, gap 1177530
+m=10 k=200 loss at least 2396677, previous loss at most 1467859, gap 928818
+Nine-row strategies 45 internal nodes 1189 forest leaves 2141
+Smallest guaranteed gap at m=9 is 4 at k=9.
+Smallest guaranteed gap at m=10 is 3 at k=10.
+Checked all gaps for 3 through 10 rows at budgets 9 through 200.
+Lean (version 4.33.1, arm64-apple-darwin24.6.0, commit 819816b2e0a3bf405af45ae5c7af2491d8f5bee6, Release)
+Checking AllTests.lean ...
+13 declarations depend only on [propext, Classical.choice, Quot.sound].
+Checking Bridge.lean ...
+24 declarations depend only on [propext, Classical.choice, Quot.sound].
+Checking Transfer.lean ...
+5 declarations depend only on [propext, Classical.choice, Quot.sound].
+Lean rejected the deliberately invalid cut in the negative control.
+All requested checks passed.
+
+Independent small-side audit
+All 139 profiles matched through budget 54.
+All 45 nine-row strategies passed the second replay.
