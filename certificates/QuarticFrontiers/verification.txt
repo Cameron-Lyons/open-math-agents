@@ -1,0 +1,31 @@
+Profiles 3506 cuts 1147990 distinct triples across profiles 722274
+Lower 17 target at 102 (3206649, 138898, 4470, 95, 1) smallest off-split margins 1473 finite and 27900 on the tail
+Lower 18 target at 102 (5262904, 238381, 8048, 180, 2) smallest off-split margins 1531 finite and 28096 on the tail
+Lower 19 target at 102 (7291175, 337235, 11619, 265, 3) smallest off-split margins 1651 finite and 31666 on the tail
+Lower 20 target at 102 (9351112, 436804, 15198, 350, 4) smallest off-split margins 1626 finite and 31572 on the tail
+Lower 21 target at 102 (11410955, 536372, 18777, 435, 5) smallest off-split margins 90 finite and 49493 on the tail
+Exact 17 from 241 root [121885822, 2109362, 27266, 234, 1] {'max depth': 16, 'entries': 1670, 'tests': 501, 'prefix checks': 3063, 'leaves': 1003, 'max stars': 17}
+Exact 18 from 155 root [33789571, 959817, 20344, 286, 2] {'max depth': 17, 'entries': 1930, 'tests': 546, 'prefix checks': 3417, 'leaves': 1093, 'max stars': 18}
+Exact 19 from 195 root [131507307, 2940770, 49098, 544, 3] {'max depth': 18, 'entries': 3303, 'tests': 957, 'prefix checks': 5936, 'leaves': 1915, 'max stars': 19}
+Exact 20 from 150 root [54292968, 1630292, 36510, 542, 4] {'max depth': 19, 'entries': 3572, 'tests': 1005, 'prefix checks': 6299, 'leaves': 2011, 'max stars': 20}
+Exact 21 from 126 root [30399905, 1117200, 30597, 555, 5] {'max depth': 20, 'entries': 4361, 'tests': 1184, 'prefix checks': 7442, 'leaves': 2369, 'max stars': 21}
+Transfer 3 to 2 margin (99, 1, 0, 0, 0) cuts 1
+Transfer 4 to 3 margin (98, 1, 0, 0, 0) cuts 3
+Transfer 5 to 4 margin (4654, 97, 1, 0, 0) cuts 4
+Transfer 6 to 5 margin (4366, 94, 1, 0, 0) cuts 8
+Transfer 7 to 6 margin (3984, 90, 1, 0, 0) cuts 11
+Transfer 8 to 7 margin (3508, 85, 1, 0, 0) cuts 12
+Transfer 9 to 8 margin (128520, 4265, 93, 1, 0) cuts 13
+Transfer 10 to 9 margin (102565, 3704, 87, 1, 0) cuts 21
+Transfer 11 to 10 margin (117106, 4001, 90, 1, 0) cuts 92
+Transfer 12 to 11 margin (109095, 3821, 88, 1, 0) cuts 160
+Transfer 13 to 12 margin (96690, 3547, 85, 1, 0) cuts 184
+Transfer 14 to 13 margin (80637, 3187, 81, 1, 0) cuts 213
+Transfer 15 to 14 margin (44106, 2372, 72, 1, 0) cuts 266
+Transfer 16 to 15 margin (2920, 1460, 62, 1, 0) cuts 373
+Transfer 17 to 16 margin (1845316, 94776, 3526, 85, 1) cuts 141
+Transfer 18 to 17 margin (437845, 65735, 2856, 77, 1) cuts 249
+Transfer 19 to 18 margin (184426, 67982, 3404, 83, 1) cuts 546
+Transfer 20 to 19 margin (765558, 88101, 3404, 83, 1) cuts 585
+Transfer 21 to 20 margin (1106023, 91963, 3404, 83, 1) cuts 664
+All checks passed.
