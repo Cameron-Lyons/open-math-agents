@@ -1,0 +1,11 @@
+Star continuations 22 112 2503
+Star continuations 22 113 2503
+Star continuations 23 106 2821
+Recovered every sample for 22 112
+Recovered every sample for 22 113
+Recovered every sample for 23 106
+Recovered every sample for 22 400
+Recovered every sample for 22 401
+Recovered every sample for 23 400
+Total star continuations 7827 complete searches 536
+All simulations passed.

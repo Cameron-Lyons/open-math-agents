@@ -1,0 +1,14 @@
+Weighted profiles 434 cuts 21961 allocations after sorting 191295
+Auxiliary bounds 7 from 24
+Profiles 5763 cuts 3134656 distinct triples 1823763 start 150
+Lower 22 from 37 off-split margins at least 123 then [108777, 110329]
+Lower 23 from 58 off-split margins at least 625 then [99046, 100458]
+Exact 22 budget 112 + 2 x [20921988, 1795916, 113646, 4712, 96] {'max depth': 21, 'entries': 4470, 'tests': 1251, 'prefix checks': 7677, 'leaves': 2503, 'max stars': 22}
+Example 22 tests 400 deficit 5395170132 selected rows 17 selected deficit 2159538927
+Exact 22 budget 113 + 2 x [21806031, 1852156, 115990, 4760, 96] {'max depth': 21, 'entries': 4470, 'tests': 1251, 'prefix checks': 7677, 'leaves': 2503, 'max stars': 22}
+Example 22 tests 401 deficit 5451679071 selected rows 17 selected deficit 2196581418
+Exact 23 budget 106 + 1 x [18665075, 843604, 28404, 633, 7] {'max depth': 22, 'entries': 5003, 'tests': 1410, 'prefix checks': 8536, 'leaves': 2821, 'max stars': 23}
+Example 23 tests 400 deficit 6278664044 selected rows 17 selected deficit 1800094351
+Transfer 22 to 21 margin (191035, 93014, 3416, 83, 1) cuts 1205
+Transfer 23 to 22 margin (888176, 92932, 3415, 83, 1) cuts 1251
+All checks passed.
