@@ -1,0 +1,162 @@
+Nine-row plans from 9 to 53: {'choices': 1189, 'rectangle': 282, 'forests': 2141}
+1212 profiles and 143710 polynomial transitions
+All first divisions covered at 9 rows from 48 tests
+All first divisions covered at 10 rows from 36 tests
+All first divisions covered at 11 rows from 48 tests
+All first divisions covered at 12 rows from 38 tests
+Polynomial strategy 9 48 step 3 minimum remaining 40 {'tests': 37, 'rectangles': 7, 'restrictions': 8, 'forests': 68, 'subsets': 1200}
+Polynomial strategy 9 49 step 3 minimum remaining 41 {'tests': 37, 'rectangles': 7, 'restrictions': 8, 'forests': 68, 'subsets': 1200}
+Polynomial strategy 9 50 step 3 minimum remaining 42 {'tests': 37, 'rectangles': 7, 'restrictions': 8, 'forests': 68, 'subsets': 1200}
+Polynomial strategy 10 36 step 1 minimum remaining 27 {'tests': 47, 'rectangles': 9, 'forests': 86, 'subsets': 2026}
+Polynomial strategy 11 48 step 1 minimum remaining 38 {'tests': 82, 'rectangles': 10, 'forests': 155, 'subsets': 4099}
+Polynomial strategy 12 38 step 1 minimum remaining 27 {'tests': 100, 'rectangles': 14, 'forests': 187, 'subsets': 6813}
+Polynomial strategy 13 34 step 1 minimum remaining 23 {'tests': 119, 'rectangles': 14, 'forests': 225, 'subsets': 11753}
+Polynomial strategy 14 48 step 1 minimum remaining 36 {'tests': 158, 'rectangles': 19, 'forests': 298, 'subsets': 21474}
+Polynomial strategy 15 48 step 1 minimum remaining 35 {'tests': 224, 'rectangles': 31, 'forests': 418, 'subsets': 41066}
+Polynomial strategy 16 48 step 1 minimum remaining 34 {'tests': 280, 'rectangles': 35, 'forests': 526, 'subsets': 77710}
+10 10 126 898 37 231
+10 11 165 1883 35 142
+10 12 214 3882 33 72
+10 13 274 7918 35 50
+10 14 346 16038 38 60
+10 15 429 32339 36 50
+10 16 525 65011 38 49
+10 17 635 130437 36 47
+10 18 760 261384 38 0
+10 19 918 523370 40 0
+10 20 1083 1047493 31 5
+10 21 1276 2095876 34 24
+10 22 1495 4192809 35 688
+10 23 1756 8386852 39 54
+10 24 2033 16775183 42 690
+10 25 2360 33552072 41 10
+10 26 2704 67106160 41 6
+10 27 3105 134214623 41 21
+10 28 3542 268431914 38 21
+10 29 4005 536866907 31 278
+10 30 4528 1073737296 38 758
+10 31 5073 2147478575 43 40
+10 32 5673 4294961623 77 235
+10 33 6337 8589928255 43 48
+10 34 7029 17179862155 39 181
+10 35 7801 34359730567 46 20
+10 construction {'choices': 1025, 'rectangle': 165, 'forests': 1911} exclusion {'internal': 324, 'sum': 22140, 'weighted': 3780, 'projection': 2}
+Forced opening: {'simple': 116, 'double': 9, 'internal': 18, 'sum': 316, 'weighted': 40, 'restricted': 5}
+Earlier frontier, pairs with m >= 2: 22950
+Special bound 14 10 {'internal': 2, 'sum': 25, 'weighted': 12}
+Special bound 15 10 {'internal': 8, 'sum': 201, 'weighted': 697}
+Special bound 15 11 {'internal': 2, 'sum': 26, 'weighted': 14}
+Seven-test price cap 2263323494 from 5616 three-test lists
+Special bound 16 10 {'internal': 25, 'sum': 788, 'weighted': 2392}
+Special bound 16 11 {'internal': 16, 'sum': 540, 'weighted': 2627}
+Special bound 16 12 {'internal': 3, 'sum': 53, 'weighted': 80}
+Special bound 16 15 {'internal': 15, 'sum': 5205, 'weighted': 1642}
+Special bound 16 16 {'internal': 2, 'sum': 30, 'weighted': 14}
+Special bound 16 17 {'internal': 6, 'sum': 664, 'weighted': 182}
+Special bound 16 18 {'internal': 4, 'sum': 392, 'weighted': 46}
+Special bound 16 19 {'internal': 9, 'sum': 1320, 'weighted': 105}
+Special bound 16 20 {'internal': 2, 'sum': 30, 'weighted': 14}
+Special bound 16 21 {'internal': 2, 'sum': 32, 'weighted': 12}
+Special bound 16 22 {'internal': 10, 'sum': 1035, 'weighted': 74}
+Special bound 16 23 {'internal': 17, 'sum': 2139, 'weighted': 96}
+Special bound 16 24 {'internal': 10, 'sum': 763, 'weighted': 49}
+Special bound 16 25 {'internal': 2, 'sum': 31, 'weighted': 10}
+Special bound 17 10 {'internal': 28, 'sum': 927, 'weighted': 3396}
+Special bound 17 11 {'internal': 96, 'sum': 3395, 'weighted': 28616}
+Special bound 17 12 {'internal': 29, 'sum': 639, 'weighted': 16758}
+Special bound 17 13 {'internal': 6, 'sum': 188, 'weighted': 758}
+Special bound 17 14 {'internal': 4, 'sum': 383, 'weighted': 142}
+Special bound 17 15 {'internal': 4, 'sum': 419, 'weighted': 106}
+Transfer 16 10 attained loss 225 required loss 231 gap 6
+Transfer 17 10 attained loss 246 required loss 247 gap 1
+Transfer 16 11 attained loss 321 required loss 322 gap 1
+Transfer 17 11 attained loss 348 required loss 349 gap 1
+Transfer 16 12 attained loss 442 required loss 443 gap 1
+Transfer 17 12 attained loss 479 required loss 481 gap 2
+Transfer 16 13 attained loss 583 required loss 590 gap 7
+Transfer 17 13 attained loss 652 required loss 653 gap 1
+Transfer 16 14 attained loss 774 required loss 785 gap 11
+Transfer 17 14 attained loss 869 required loss 870 gap 1
+Transfer 16 15 attained loss 1022 required loss 1052 gap 30
+Transfer 17 15 attained loss 1139 required loss 1140 gap 1
+Transfer 16 16 attained loss 1313 required loss 1314 gap 1
+Transfer 17 16 attained loss 1454 required loss 1458 gap 4
+Transfer 16 17 attained loss 1649 required loss 1687 gap 38
+Transfer 17 17 attained loss 1835 required loss 1854 gap 19
+Transfer 16 18 attained loss 2077 required loss 2078 gap 1
+Transfer 17 18 attained loss 2292 required loss 2326 gap 34
+Transfer 16 19 attained loss 2571 required loss 2572 gap 1
+Transfer 17 19 attained loss 2806 required loss 2875 gap 69
+Transfer 16 20 attained loss 3104 required loss 3110 gap 6
+Transfer 17 20 attained loss 3444 required loss 3512 gap 68
+Transfer 16 21 attained loss 3730 required loss 3731 gap 1
+Transfer 17 21 attained loss 4193 required loss 4249 gap 56
+Transfer 16 22 attained loss 4502 required loss 4503 gap 1
+Transfer 17 22 attained loss 5086 required loss 5087 gap 1
+Transfer 16 23 attained loss 5382 required loss 5383 gap 1
+Transfer 17 23 attained loss 6052 required loss 6056 gap 4
+Transfer 16 24 attained loss 6301 required loss 6302 gap 1
+Transfer 17 24 attained loss 7106 required loss 7176 gap 70
+Transfer 16 25 attained loss 7305 required loss 7306 gap 1
+Transfer 17 25 attained loss 8268 required loss 8476 gap 208
+Transfer 16 26 attained loss 8404 required loss 8516 gap 112
+Transfer 17 26 attained loss 9554 required loss 9891 gap 337
+Transfer 16 27 attained loss 9615 required loss 9863 gap 248
+Transfer 17 27 attained loss 10953 required loss 11460 gap 507
+Transfer 16 28 attained loss 10943 required loss 11326 gap 383
+Transfer 17 28 attained loss 12472 required loss 13223 gap 751
+Transfer 16 29 attained loss 12884 required loss 12934 gap 50
+Transfer 17 29 attained loss 14115 required loss 15286 gap 1171
+Transfer 16 30 attained loss 14469 required loss 14607 gap 138
+Transfer 17 30 attained loss 15916 required loss 17574 gap 1658
+Transfer 16 31 attained loss 16181 required loss 16525 gap 344
+Transfer 17 31 attained loss 18041 required loss 20106 gap 2065
+Transfer 16 32 attained loss 18018 required loss 18697 gap 679
+Transfer 17 32 attained loss 20336 required loss 22917 gap 2581
+Transfer 16 33 attained loss 19986 required loss 21057 gap 1071
+Transfer 17 33 attained loss 22830 required loss 25945 gap 3115
+Transfer 16 34 attained loss 22142 required loss 23613 gap 1471
+Transfer 17 34 attained loss 25539 required loss 29304 gap 3765
+Transfer 16 35 attained loss 24660 required loss 26373 gap 1713
+Transfer 17 35 attained loss 28440 required loss 32881 gap 4441
+Transfer 16 36 attained loss 27367 required loss 29351 gap 1984
+Transfer 17 36 attained loss 31557 required loss 36851 gap 5294
+Transfer 16 37 attained loss 30272 required loss 32557 gap 2285
+Transfer 17 37 attained loss 34912 required loss 41165 gap 6253
+Transfer 16 38 attained loss 33380 required loss 35992 gap 2612
+Transfer 17 38 attained loss 38505 required loss 45842 gap 7337
+Transfer 16 39 attained loss 36698 required loss 39664 gap 2966
+Transfer 17 39 attained loss 42336 required loss 50903 gap 8567
+Transfer 16 40 attained loss 40233 required loss 43581 gap 3348
+Transfer 17 40 attained loss 46423 required loss 56366 gap 9943
+Transfer 16 41 attained loss 43995 required loss 47751 gap 3756
+Transfer 17 41 attained loss 50728 required loss 62565 gap 11837
+Transfer 16 42 attained loss 47982 required loss 52182 gap 4200
+Transfer 17 42 attained loss 55338 required loss 69334 gap 13996
+Transfer 16 43 attained loss 52210 required loss 56882 gap 4672
+Transfer 17 43 attained loss 60216 required loss 76649 gap 16433
+Transfer 16 44 attained loss 56686 required loss 61859 gap 5173
+Transfer 17 44 attained loss 65353 required loss 84879 gap 19526
+Transfer 16 45 attained loss 61410 required loss 67121 gap 5711
+Transfer 17 45 attained loss 70802 required loss 93252 gap 22450
+Transfer 16 46 attained loss 66392 required loss 72676 gap 6284
+Transfer 17 46 attained loss 76555 required loss 102201 gap 25646
+Transfer 16 47 attained loss 71642 required loss 78532 gap 6890
+Transfer 17 47 attained loss 82608 required loss 112461 gap 29853
+m 2 minimum (gap, tests) over 10 to 47: (1, 10)
+m 3 minimum (gap, tests) over 10 to 47: (9, 10)
+m 4 minimum (gap, tests) over 10 to 47: (8, 10)
+m 5 minimum (gap, tests) over 10 to 47: (21, 10)
+m 6 minimum (gap, tests) over 10 to 47: (12, 10)
+m 7 minimum (gap, tests) over 10 to 47: (19, 10)
+m 8 minimum (gap, tests) over 10 to 47: (15, 10)
+m 9 minimum (gap, tests) over 10 to 47: (19, 10)
+m 10 minimum (gap, tests) over 10 to 47: (16, 10)
+m 11 minimum (gap, tests) over 10 to 47: (15, 10)
+m 12 minimum (gap, tests) over 10 to 47: (6, 10)
+m 13 minimum (gap, tests) over 10 to 47: (1, 10)
+m 14 minimum (gap, tests) over 10 to 47: (1, 10)
+m 15 minimum (gap, tests) over 10 to 47: (1, 10)
+m 16 minimum (gap, tests) over 10 to 47: (1, 11)
+m 17 minimum (gap, tests) over 10 to 47: (1, 10)
+All checks passed.
