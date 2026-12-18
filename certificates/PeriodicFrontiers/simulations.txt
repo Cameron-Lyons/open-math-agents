@@ -1,0 +1,28 @@
+Star continuations 24 97 3723
+Star continuations 24 98 3723
+Star continuations 25 97 4193
+Star continuations 25 98 4193
+Star continuations 25 99 4193
+Star continuations 25 100 4193
+Star continuations 25 101 4193
+Star continuations 25 102 4193
+Recovered every sample for 24 97
+Recovered every sample for 24 98
+Recovered every sample for 24 99
+Recovered every sample for 24 100
+Recovered every sample for 24 400
+Recovered every sample for 24 401
+Recovered every sample for 25 97
+Recovered every sample for 25 98
+Recovered every sample for 25 99
+Recovered every sample for 25 100
+Recovered every sample for 25 101
+Recovered every sample for 25 102
+Recovered every sample for 25 400
+Recovered every sample for 25 401
+Recovered every sample for 25 402
+Recovered every sample for 25 403
+Recovered every sample for 25 404
+Recovered every sample for 25 405
+Total star continuations 32604 complete searches 1776
+All simulations passed.

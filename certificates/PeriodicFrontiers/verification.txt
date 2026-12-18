@@ -1,0 +1,36 @@
+Weighted profiles 434 cuts 21961 allocations after sorting 191295
+Auxiliary bounds 7 from 24
+Pair (7, 1) from 32 cuts by depth {0: 8, 1: 18, 2: 30, 3: 48}
+Pair (7, 1) from 33 cuts by depth {0: 8, 1: 18, 2: 30}
+All allocations (9, 1, 1) cuts 15 base values [3523799, 3579208, 3635195, 3691763, 3748915, 3806654]
+All allocations (9, 1, 1, 1) cuts 20 base values [4704585, 4778528, 4853242, 4928731, 5004999, 5082050]
+All allocations (18, 5, 2) cuts 171 base values [420952161, 430215873, 439631772, 449201517, 458926776, 468809226]
+Profiles 9296 cuts 8320382 distinct triples 4470152 start 198
+Lower 20 from 33 off-split margins at least 1626 then [139568, 141066, 142572, 144086, 145608, 147138]
+Lower 24 from 50 off-split margins at least 2342 then [164800, 166526, 168262, 170006, 171760, 173522]
+Lower 25 from 83 off-split margins at least 48100 then [390755, 395099, 399469, 403860, 408278, 412718]
+Exact 24 budget 97 + 2 x [13871682, 1423000, 107380, 5296, 128] {'max depth': 23, 'entries': 6335, 'tests': 1861, 'prefix checks': 10748, 'leaves': 3723, 'max stars': 24}
+Example 24 tests 401 deficit 7237183762 selected rows 17 selected deficit 3833374583
+Exact 24 budget 98 + 2 x [14570085, 1476036, 110012, 5360, 128] {'max depth': 23, 'entries': 6335, 'tests': 1861, 'prefix checks': 10748, 'leaves': 3723, 'max stars': 24}
+Example 24 tests 400 deficit 7162085021 selected rows 17 selected deficit 3783394064
+Exact 25 budget 97 + 6 x [15491171, 5143807, 1192653, 172260, 11664] {'max depth': 24, 'entries': 7087, 'tests': 2096, 'prefix checks': 12016, 'leaves': 4193, 'max stars': 25}
+Example 25 tests 403 deficit 8300606003 selected rows 17 selected deficit 3738777640
+Exact 25 budget 98 + 6 x [16272609, 5331115, 1220553, 174204, 11664] {'max depth': 24, 'entries': 7087, 'tests': 2096, 'prefix checks': 12016, 'leaves': 4193, 'max stars': 25}
+Example 25 tests 404 deficit 8386996449 selected rows 17 selected deficit 3793407805
+Exact 25 budget 99 + 6 x [17083410, 5522938, 1248777, 176148, 11664] {'max depth': 24, 'entries': 7087, 'tests': 2096, 'prefix checks': 12016, 'leaves': 4193, 'max stars': 25}
+Example 25 tests 405 deficit 8474059623 selected rows 17 selected deficit 3851077630
+Exact 25 budget 100 + 6 x [17924303, 5719330, 1277325, 178092, 11664] {'max depth': 24, 'entries': 7087, 'tests': 2096, 'prefix checks': 12016, 'leaves': 4193, 'max stars': 25}
+Example 25 tests 400 deficit 8045436328 selected rows 17 selected deficit 3683823042
+Exact 25 budget 101 + 6 x [18796030, 5920345, 1306197, 180036, 11664] {'max depth': 24, 'entries': 7087, 'tests': 2096, 'prefix checks': 12016, 'leaves': 4193, 'max stars': 25}
+Example 25 tests 401 deficit 8129829405 selected rows 17 selected deficit 3743749764
+Exact 25 budget 102 + 6 x [19699335, 6126037, 1335393, 181980, 11664] {'max depth': 24, 'entries': 7087, 'tests': 2096, 'prefix checks': 12016, 'leaves': 4193, 'max stars': 25}
+Example 25 tests 402 deficit 8214884810 selected rows 17 selected deficit 3809219517
+Transfer 25 to 24 at 97 margin (1619489, 547371, 128985, 18900, 1296)
+Transfer 25 to 24 at 98 margin (1702524, 567611, 132045, 19116, 1296)
+Transfer 25 to 24 at 99 margin (1788728, 588346, 135141, 19332, 1296)
+Transfer 25 to 24 at 100 margin (1878182, 609582, 138273, 19548, 1296)
+Transfer 25 to 24 at 101 margin (1970968, 631325, 141441, 19764, 1296)
+Transfer 25 to 24 at 102 margin (2067166, 653581, 144645, 19980, 1296)
+Transfer 24 to 23 at 97 margin (1107328, 169382, 13005, 652, 16) cuts 1410
+Transfer 24 to 23 at 98 margin (1265050, 175804, 13329, 660, 16) cuts 1410
+All checks passed.
