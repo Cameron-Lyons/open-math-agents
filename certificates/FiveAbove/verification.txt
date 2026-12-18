@@ -1,0 +1,48 @@
+Linear base 272 profiles, 5327 transitions, 2340 comparisons
+z = 3 no split 1532 split 873 extension checks 847
+z = 4 no split 1915 split 2813 extension checks 1955
+z = 5 no split 2298 split 5044 extension checks 3444
+All lower-bound checks passed.
+Old four, 36 small price comparisons passed.
+Lower bound 37 base 381 polynomial checks 3513 penalty 4641994032 root from 490
+First-row surplus by order 1507207331 101207467 1076878 5981 15 0
+Construction 37 from 600 rotation length 160 local margins 198
+Minimum rotation margins by order 716570352 19476855 194302 1119 3 0
+First deficit 2482330084280
+Lower bound 69 base 2174 polynomial checks 24937 penalty 2316256731124553 root from 2632
+First-row surplus by order 2481531965594903 10423897024841 25148111240 40083733 39836 19 0
+Construction 69 from 2700 rotation length 440 local margins 390
+Minimum rotation margins by order 2301935137103521 6104893662521 11888706910 16559185 15269 7 0
+First deficit 2348488942921325103
+Lower bound 133 base 12288 polynomial checks 187081 penalty 28174671957549858785109 root from 14358
+First-row surplus by order 71790498985280522955134 46835228308720025552 22065141387218868 7724212815080 1938683145 314728 25 0
+Construction 133 from 15000 rotation length 1500 local margins 774
+Minimum rotation margins by order 66541097316118512014719 31247161838401146615 11816771556080997 3556015312076 801225544 120172 9 0
+First deficit 160338469990920113675843903
+Lower bound 261 base 65536 polynomial checks 1447305 penalty 6135581580583621434386756581645 root from 74786
+First-row surplus by order 41559993958824205204852911339644 4992263696499876141247632085 493313188302530880283150 39495534812244412121 2478528969419151 114864921947 3506269 53 0
+Construction 261 from 75000 rotation length 6300 local margins 1542
+Minimum rotation margins by order 41323035876258744245949136581439 4259741311678130523670571548 372189673861785038359364 27082360729121308652 1575600899465016 68712760692 1996770 29 0
+First deficit 121078130063116329444946254431962701
+All requested comparisons passed.
+Rows 37 tests 600 loss 2482330084280
+Select four rows and 2^599 - 1710963762104 columns.
+Unselected column deficit 771366322176
+Columns gained after deleting row zero 1507207331
+{'rotations': 160, 'main cuts': 35, 'star lists': 5068, 'local cuts': 182, 'label pairs': 16512}
+Rows 69 tests 2700 loss 2348488942921325103
+Select four rows and 2^2699 - 1723543813007927971 columns.
+Unselected column deficit 624945129913397132
+Columns gained after deleting row zero 2481531965594903
+{'rotations': 440, 'main cuts': 67, 'star lists': 27973, 'local cuts': 406, 'label pairs': 122048}
+Rows 133 tests 15000 loss 160338469990920113675843903
+Select four rows and 2^14999 - 99704730019320189358592783 columns.
+Unselected column deficit 60633739971599924317251120
+Columns gained after deleting row zero 71790498985280522955134
+{'rotations': 1500, 'main cuts': 131, 'star lists': 161344, 'local cuts': 854, 'label pairs': 937280}
+Rows 261 tests 75000 loss 121078130063116329444946254431962701
+Select four rows and 2^74999 - 73311456586115687923858938600338801 columns.
+Unselected column deficit 47766673477000641521087315831623900
+Columns gained after deleting row zero 41559993958824205204852911339644
+{'rotations': 6300, 'main cuts': 259, 'star lists': 949969, 'local cuts': 1750, 'label pairs': 7343680}
+All checks passed.
