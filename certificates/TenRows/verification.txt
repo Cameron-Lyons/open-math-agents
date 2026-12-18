@@ -1,0 +1,61 @@
+Nine-row plans from 9 to 53: {'choices': 1189, 'rectangle': 282, 'forests': 2141}
+684 profiles and 51719 polynomial transitions
+All first divisions covered at 9 rows from 48 tests
+All first divisions covered at 10 rows from 36 tests
+All first divisions covered at 11 rows from 48 tests
+All first divisions covered at 12 rows from 38 tests
+Polynomial strategy 9 48 step 3 minimum remaining 40 {'tests': 37, 'rectangles': 7, 'restrictions': 8, 'forests': 68, 'subsets': 1200}
+Polynomial strategy 9 49 step 3 minimum remaining 41 {'tests': 37, 'rectangles': 7, 'restrictions': 8, 'forests': 68, 'subsets': 1200}
+Polynomial strategy 9 50 step 3 minimum remaining 42 {'tests': 37, 'rectangles': 7, 'restrictions': 8, 'forests': 68, 'subsets': 1200}
+Polynomial strategy 10 36 step 1 minimum remaining 27 {'tests': 47, 'rectangles': 9, 'forests': 86, 'subsets': 2026}
+Polynomial strategy 11 48 step 1 minimum remaining 38 {'tests': 82, 'rectangles': 10, 'forests': 155, 'subsets': 4099}
+Polynomial strategy 12 38 step 1 minimum remaining 27 {'tests': 100, 'rectangles': 14, 'forests': 187, 'subsets': 6813}
+Polynomial strategy 13 34 step 1 minimum remaining 23 {'tests': 119, 'rectangles': 14, 'forests': 225, 'subsets': 11753}
+Polynomial strategy 14 48 step 1 minimum remaining 36 {'tests': 158, 'rectangles': 19, 'forests': 298, 'subsets': 21474}
+10 10 126 898 37 231
+10 11 165 1883 35 142
+10 12 214 3882 33 72
+10 13 274 7918 35 50
+10 14 346 16038 38 60
+10 15 429 32339 36 50
+10 16 525 65011 38 49
+10 17 635 130437 36 47
+10 18 760 261384 38 0
+10 19 918 523370 40 0
+10 20 1083 1047493 31 5
+10 21 1276 2095876 34 24
+10 22 1495 4192809 35 688
+10 23 1756 8386852 39 54
+10 24 2033 16775183 42 690
+10 25 2360 33552072 41 10
+10 26 2704 67106160 41 6
+10 27 3105 134214623 41 21
+10 28 3542 268431914 38 21
+10 29 4005 536866907 31 278
+10 30 4528 1073737296 38 758
+10 31 5073 2147478575 43 40
+10 32 5673 4294961623 77 235
+10 33 6337 8589928255 43 48
+10 34 7029 17179862155 39 181
+10 35 7801 34359730567 46 20
+10 construction {'choices': 1025, 'rectangle': 165, 'forests': 1911} exclusion {'internal': 324, 'sum': 22140, 'weighted': 3780, 'projection': 2}
+Forced opening: {'simple': 116, 'double': 9, 'internal': 18, 'sum': 316, 'weighted': 40, 'restricted': 5}
+Earlier frontier, pairs with m >= 2: 22950
+Special bound 14 10 {'internal': 2, 'sum': 25, 'weighted': 12}
+Special bound 15 10 {'internal': 8, 'sum': 201, 'weighted': 697}
+Special bound 15 11 {'internal': 2, 'sum': 26, 'weighted': 14}
+m 2 minimum (gap, tests) over 10 to 47: (1, 10)
+m 3 minimum (gap, tests) over 10 to 47: (9, 10)
+m 4 minimum (gap, tests) over 10 to 47: (8, 10)
+m 5 minimum (gap, tests) over 10 to 47: (21, 10)
+m 6 minimum (gap, tests) over 10 to 47: (12, 10)
+m 7 minimum (gap, tests) over 10 to 47: (19, 10)
+m 8 minimum (gap, tests) over 10 to 47: (15, 10)
+m 9 minimum (gap, tests) over 10 to 47: (19, 10)
+m 10 minimum (gap, tests) over 10 to 47: (16, 10)
+m 11 minimum (gap, tests) over 10 to 47: (15, 10)
+m 12 minimum (gap, tests) over 10 to 47: (6, 10)
+m 13 minimum (gap, tests) over 10 to 47: (1, 10)
+m 14 minimum (gap, tests) over 10 to 47: (1, 10)
+m 15 minimum (gap, tests) over 10 to 47: (1, 10)
+All checks passed.
