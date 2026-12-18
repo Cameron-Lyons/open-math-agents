@@ -1,0 +1,14 @@
+Row profiles through 17 {'profiles': 1200, 'no split': 25777, 'split': 252303, 'restriction': 912}
+Opening checks through 160 {'first cuts': 6396, 'admissible': 2356, 'second cuts': 55789}
+Attained polynomial 22 5 (594957, -61780, 4020, -92, 6)
+Attained polynomial 23 6 (698654, -70270, 4471, -109, 7)
+Attained polynomial 24 7 (814518, -79385, 4935, -126, 8)
+Attained polynomial 25 8 (943626, -89165, 5413, -143, 9)
+Attained polynomial 26 9 (1085341, -99230, 5830, -152, 10)
+Attained polynomial 32 15 (2298238, -175881, 8647, -206, 16)
+Construction checks through 64 {'openings': 240, 'reconstructions': 81}
+Example 22 400 5 attained deficit 5627132757 selected deficit 3869909891
+Example 25 400 8 attained deficit 8339981726 selected deficit 4651230070
+Example 25 20000 7 attained deficit 59792766598968322 selected deficit 13945040706647549
+Example 32 500 15 attained deficit 37895617988 selected deficit 10759369264
+All checks passed.
